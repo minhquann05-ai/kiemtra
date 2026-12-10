@@ -64,6 +64,34 @@
         .quantity-card button:disabled, .quantity-card input:disabled { opacity: .5; cursor: not-allowed; }
         #quantityStatus { margin: 12px 0 0; text-align: left; }
         @media (max-width: 480px) { body { padding: 10px; } .container { padding: 12px; } .quantity-card { padding: 10px; } }
+
+        /* Vái và cào tự động */
+        .pray-card { max-width: 770px; margin: 18px auto 0; border-top-color: #b7791f; }
+        .pray-header { display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap; }
+        .pray-header h3 { margin:0; }
+        #prayCount { font-size:13px; color:#666; font-weight:600; }
+        .pray-actions { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+        .btn-pray { background:#a83d26; color:white; flex:2; }
+        .btn-undo { background:#6c757d; color:white; }
+        .btn-copy { background:#1a73e8; color:white; }
+        .pray-actions button:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+        .pray-stage { position:relative; display:flex; align-items:center; justify-content:center; gap:18px; min-height:150px; border:1px solid #ecdcca; border-radius:10px; background:linear-gradient(120deg,#fff8ed,#fff); overflow:hidden; }
+        .pray-art { width:130px; height:145px; flex:none; }
+        #prayHands { transform-origin: 90px 128px; transform-box:view-box; }
+        .pray-stage.bowing #prayHands { animation: bowOnce 1.15s ease-in-out both; }
+        @keyframes bowOnce { 0%,100% { transform:translateY(0) rotate(0deg); } 40%,60% { transform:translateY(17px) rotate(25deg); } }
+        .pray-smoke { opacity:.55; transform-origin:center; animation: smokeDrift 2s ease-in-out infinite; }
+        @keyframes smokeDrift { 0%,100% { opacity:.25; } 50% { opacity:.8; } }
+        .auto-ticket { width:134px; height:88px; position:relative; border:2px solid #d8c5a5; border-radius:10px; background:#fff; display:grid; place-items:center; overflow:hidden; }
+        #prayNumber { font:bold 44px 'Courier New',monospace; color:#a83d26; }
+        #autoScratch { position:absolute; inset:0; width:100%; height:100%; }
+        #prayStatus { min-height:20px; margin:10px 0; font-size:13px; color:#555; }
+        .pray-history { display:flex; flex-wrap:wrap; gap:6px; min-height:30px; align-items:center; }
+        .pray-chip { border:1px solid #d9e5f9; border-radius:6px; padding:7px 10px; background:#edf4ff; color:#185abc; font:bold 17px monospace; }
+        .pray-chip:last-child { border-color:#a83d26; background:#fff0e7; color:#a83d26; }
+        .pray-empty { font-size:13px; color:#777; }
+        @media (prefers-reduced-motion:reduce) { .pray-smoke { animation:none; } .pray-stage.bowing #prayHands { animation:none; } }
+        @media (max-width:480px) { .pray-actions button { min-width:85px; padding:12px 6px; } .pray-stage { gap:8px; } .pray-art { width:110px; } }
     </style>
 </head>
 <body>
@@ -87,6 +115,45 @@
             </select>
         </div>
     </div>
+
+
+    <section class="card pray-card" aria-labelledby="prayTitle">
+        <div class="pray-header">
+            <h3 id="prayTitle">Vái & cào ngẫu nhiên</h3>
+            <span id="prayCount">0 / 0 số</span>
+        </div>
+        <div class="pray-actions">
+            <button type="button" class="btn-pray" id="prayButton" disabled>🙏 VÁI</button>
+            <button type="button" class="btn-undo" id="undoPray" disabled>↶ HOÀN TÁC</button>
+            <button type="button" class="btn-copy" id="copyPray" disabled>📋 SAO CHÉP</button>
+        </div>
+        <div class="pray-stage" id="prayStage">
+            <svg class="pray-art" viewBox="0 0 180 170" role="img" aria-label="Hai bàn tay chắp lại cầm cây nhang">
+                <defs>
+                    <linearGradient id="handSkin" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffe1b5"/><stop offset="1" stop-color="#d48e61"/></linearGradient>
+                    <linearGradient id="sleeve" x1="0" x2="1"><stop stop-color="#993b2c"/><stop offset="1" stop-color="#d86c48"/></linearGradient>
+                </defs>
+                <g id="prayHands">
+                    <path class="pray-smoke" d="M91 15 C73 8 108 3 92 -8 M94 13 C112 5 101 0 110 -5" fill="none" stroke="#94908b" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M92 23 L92 115" stroke="#a34d30" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M92 24 L92 36" stroke="#65504b" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="92" cy="23" r="3.3" fill="#ef692b"/>
+                    <path d="M32 159 L57 122 L79 131 L67 170 Z" fill="url(#sleeve)" stroke="#863626" stroke-width="2"/>
+                    <path d="M148 159 L123 122 L101 131 L113 170 Z" fill="url(#sleeve)" stroke="#863626" stroke-width="2"/>
+                    <path d="M55 125 Q58 110 65 99 L78 67 Q80 59 85 62 Q89 64 87 72 L79 97 L87 66 Q89 58 94 62 Q98 65 95 75 L89 101 Q93 104 95 110 Q96 121 80 135 Z" fill="url(#handSkin)" stroke="#a86c4d" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M125 125 Q122 110 115 99 L102 67 Q100 59 95 62 Q91 64 93 72 L101 97 L93 66 Q91 58 86 62 Q82 65 85 75 L91 101 Q87 104 85 110 Q84 121 100 135 Z" fill="url(#handSkin)" stroke="#a86c4d" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M77 105 Q82 100 86 103 M103 105 Q98 100 94 103" fill="none" stroke="#b97d58" stroke-width="2" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <div class="auto-ticket">
+                <span id="prayNumber" aria-hidden="true">--</span>
+                <canvas id="autoScratch" width="268" height="176" aria-hidden="true"></canvas>
+            </div>
+        </div>
+        <p id="prayStatus" role="status" aria-live="polite">Dán dàn số để bắt đầu.</p>
+        <h4 class="quantity-subtitle">Các số đã cào (theo thứ tự)</h4>
+        <div id="prayHistory" class="pray-history"></div>
+    </section>
 
     <div id="output" class="result">
         <div class="card">
@@ -287,6 +354,146 @@ resetQuantityButton.addEventListener('click', resetQuantities);
 
 let scratchMode = 'close';
 let scratchCanvas = null;
+let scratchResizeHandler = null;
+
+
+// Vái: lấy số từ dữ liệu gốc, không lặp trong một lượt, không ghi vào Firebase.
+const prayButton = document.getElementById('prayButton');
+const undoPrayButton = document.getElementById('undoPray');
+const copyPrayButton = document.getElementById('copyPray');
+const prayStage = document.getElementById('prayStage');
+const prayStatus = document.getElementById('prayStatus');
+const prayNumber = document.getElementById('prayNumber');
+const prayHistory = document.getElementById('prayHistory');
+const autoScratch = document.getElementById('autoScratch');
+const autoCtx = autoScratch.getContext('2d');
+let prayPool = [], prayedNumbers = [], prayBusy = false, prayRun = 0;
+let praySource = null;
+
+function getUniqueNumbers(text) { return [...new Set(text.match(/\d{2}/g) || [])]; }
+function paintAutoCover() {
+    const w = autoScratch.width, h = autoScratch.height;
+    autoCtx.globalCompositeOperation = 'source-over';
+    autoCtx.clearRect(0, 0, w, h);
+    const grad = autoCtx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#e0e0e0'); grad.addColorStop(.5, '#a5a9ae'); grad.addColorStop(1, '#dedede');
+    autoCtx.fillStyle = grad; autoCtx.fillRect(0, 0, w, h);
+    autoCtx.strokeStyle = 'rgba(255,255,255,.28)';
+    for (let y = 0; y < h; y += 8) { autoCtx.beginPath(); autoCtx.moveTo(0,y); autoCtx.lineTo(w,y); autoCtx.stroke(); }
+    autoCtx.font = 'bold 28px Segoe UI, sans-serif'; autoCtx.fillStyle = '#4b4b4b';
+    autoCtx.textAlign = 'center'; autoCtx.textBaseline = 'middle';
+    autoCtx.fillText('CÀO SỐ', w/2, h/2);
+}
+function renderPray() {
+    document.getElementById('prayCount').textContent = `${prayedNumbers.length} / ${prayPool.length} số`;
+    prayButton.disabled = prayBusy || prayedNumbers.length >= prayPool.length;
+    undoPrayButton.disabled = prayBusy || !prayedNumbers.length;
+    copyPrayButton.disabled = prayBusy || !prayedNumbers.length;
+    prayHistory.replaceChildren();
+    if (!prayedNumbers.length) {
+        const empty = document.createElement('span'); empty.className = 'pray-empty'; empty.textContent = 'Chưa có số nào.'; prayHistory.append(empty);
+    }
+    prayedNumbers.forEach(number => {
+        const chip = document.createElement('span'); chip.className = 'pray-chip'; chip.textContent = number; prayHistory.append(chip);
+    });
+}
+function refreshPraySource() {
+    const pool = getUniqueNumbers(inputArea.value);
+    const key = [...pool].sort().join(',');
+    if (key === praySource) return;
+    praySource = key;
+    prayRun++; // Hủy lượt đang chạy nếu dàn số thay đổi.
+    prayBusy = false; prayStage.classList.remove('bowing');
+    prayPool = pool; prayedNumbers = [];
+    prayNumber.textContent = '--'; paintAutoCover();
+    prayStatus.textContent = pool.length ? `Sẵn sàng. Còn ${pool.length} số chưa cào.` : 'Dán dàn số để bắt đầu.';
+    renderPray();
+}
+function randomIndex(length) {
+    if (globalThis.crypto?.getRandomValues) {
+        const sample = new Uint32Array(1), limit = Math.floor(4294967296 / length) * length;
+        do { crypto.getRandomValues(sample); } while (sample[0] >= limit);
+        return sample[0] % length;
+    }
+    return Math.floor(Math.random() * length);
+}
+function animateAutoScratch(run) {
+    const w = autoScratch.width, h = autoScratch.height;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        autoCtx.clearRect(0,0,w,h); return Promise.resolve();
+    }
+    return new Promise(resolve => {
+        let start = null, previous = null;
+        const points = Array.from({length: 10}, (_, i) => [i % 2 ? w+20 : -20, i*h/9]);
+        points.splice(0, 0, [w+20, 0]);
+        function frame(now) {
+            if (run !== prayRun) { resolve(); return; }
+            if (start === null) start = now;
+            const progress = Math.min(1, (now-start)/700);
+            const pos = progress * (points.length-1), index = Math.min(points.length-2, Math.floor(pos)), f = pos-index;
+            const x = points[index][0] + (points[index+1][0]-points[index][0])*f;
+            const y = points[index][1] + (points[index+1][1]-points[index][1])*f;
+            autoCtx.globalCompositeOperation = 'destination-out';
+            autoCtx.lineWidth = 39; autoCtx.lineCap = 'round';
+            autoCtx.beginPath(); autoCtx.moveTo(previous?.x ?? x,previous?.y ?? y); autoCtx.lineTo(x+.01,y); autoCtx.stroke();
+            previous = {x,y};
+            if (progress < 1) requestAnimationFrame(frame);
+            else { autoCtx.clearRect(0,0,w,h); autoCtx.globalCompositeOperation = 'source-over'; resolve(); }
+        }
+        requestAnimationFrame(frame);
+    });
+}
+async function prayOnce() {
+    refreshPraySource();
+    if (prayBusy) return;
+    const remaining = prayPool.filter(n => !prayedNumbers.includes(n));
+    if (!remaining.length) return;
+    const run = ++prayRun;
+    const chosen = remaining[randomIndex(remaining.length)];
+    prayBusy = true; renderPray();
+    paintAutoCover(); prayNumber.textContent = '--';
+    prayStatus.textContent = 'Đang vái một vái…';
+    prayStage.classList.add('bowing');
+    await new Promise(resolve => setTimeout(resolve, 1150));
+    if (run !== prayRun) return;
+    prayStage.classList.remove('bowing');
+    prayStatus.textContent = 'Đang cào số ngẫu nhiên…';
+    prayNumber.textContent = chosen;
+    await animateAutoScratch(run);
+    if (run !== prayRun) return;
+    prayedNumbers.push(chosen); prayBusy = false; renderPray();
+    const left = prayPool.length-prayedNumbers.length;
+    prayStatus.textContent = `Đã cào: ${chosen}. ` + (left ? `Còn ${left} số.` : 'Đã cào hết dàn số!');
+}
+function undoLastPray() {
+    if (prayBusy || !prayedNumbers.length) return;
+    const removed = prayedNumbers.pop();
+    prayNumber.textContent = prayedNumbers.at(-1) || '--';
+    if (!prayedNumbers.length) paintAutoCover();
+    prayStatus.textContent = `Đã hoàn tác số ${removed}. Số này có thể được cào lại.`;
+    renderPray();
+}
+async function copyPrayedNumbers() {
+    if (prayBusy || !prayedNumbers.length) return;
+    const text = prayedNumbers.join(', ');
+    const run = prayRun;
+    try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(text);
+    } catch (e) {
+        const field = document.createElement('textarea');
+        field.value = text; field.style.cssText = 'position:fixed;left:-9999px;top:0';
+        document.body.append(field); field.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {} finally { field.remove(); }
+        if (!ok) { window.prompt('Sao chép các số đã cào:', text); return; }
+    }
+    if (run === prayRun) prayStatus.textContent = `Đã sao chép ${text.split(', ').length} số.`;
+}
+prayButton.addEventListener('click', prayOnce);
+undoPrayButton.addEventListener('click', undoLastPray);
+copyPrayButton.addEventListener('click', copyPrayedNumbers);
+refreshPraySource();
 
 // Lưu Firebase
 async function saveToFirebase(content) {
@@ -300,6 +507,7 @@ async function saveToFirebase(content) {
 // Tự động phân tích khi gõ tay
 let typingTimer;
 inputArea.oninput = () => {
+    refreshPraySource();
     clearTimeout(typingTimer);
     typingTimer = setTimeout(() => {
         saveToFirebase(inputArea.value);
@@ -334,6 +542,7 @@ async function loadData() {
 async function pasteAndAnalyze() {
     try {
         const text = await navigator.clipboard.readText();
+        clearTimeout(typingTimer);
         inputArea.value = text;
         saveToFirebase(text);
         analyzeNumbers();
@@ -344,7 +553,9 @@ async function pasteAndAnalyze() {
 }
 
 function clearAll() {
+    clearTimeout(typingTimer);
     inputArea.value = '';
+    refreshPraySource();
     saveToFirebase('');
     outputDiv.style.display = 'none';
     removeScratchCanvas();
@@ -354,8 +565,8 @@ function clearAll() {
 
 function analyzeNumbers() {
     const text = inputArea.value;
-    const rawNumbers = text.match(/\d{2}/g) || [];
-    const numbers = [...new Set(rawNumbers)];
+    const numbers = getUniqueNumbers(text);
+    refreshPraySource();
 
     if (numbers.length === 0) {
         outputDiv.style.display = 'none';
@@ -483,10 +694,15 @@ function createScratchCanvas() {
     canvas.addEventListener('touchend', () => drawing = false);
     canvas.addEventListener('touchcancel', () => drawing = false);
 
-    window.addEventListener('resize', drawCover);
+    scratchResizeHandler = drawCover;
+    window.addEventListener('resize', scratchResizeHandler);
 }
 
 function removeScratchCanvas() {
+    if (scratchResizeHandler) {
+        window.removeEventListener('resize', scratchResizeHandler);
+        scratchResizeHandler = null;
+    }
     if (scratchCanvas) {
         scratchCanvas.remove();
         scratchCanvas = null;
