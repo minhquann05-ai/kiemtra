@@ -19,6 +19,7 @@
         .button-group { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; align-items: center; }
         button { flex: 1; min-width: 120px; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.2s; font-size: 14px; }
         button:active { transform: scale(0.95); }
+        .button-group button:disabled { opacity: .5; cursor: not-allowed; }
         
         .btn-paste { background-color: #34a853; color: white; flex: 2; font-size: 16px; }
         .btn-clear { background-color: #ea4335; color: white; }
@@ -357,7 +358,7 @@ let scratchCanvas = null;
 let scratchResizeHandler = null;
 
 
-// Vái: lấy số từ dữ liệu gốc, không lặp trong một lượt, không ghi vào Firebase.
+// Vái: lấy số không lặp; lưu kết quả cùng dàn số trên Firebase.
 const prayButton = document.getElementById('prayButton');
 const undoPrayButton = document.getElementById('undoPray');
 const copyPrayButton = document.getElementById('copyPray');
@@ -369,6 +370,16 @@ const autoScratch = document.getElementById('autoScratch');
 const autoCtx = autoScratch.getContext('2d');
 let prayPool = [], prayedNumbers = [], prayBusy = false, prayRun = 0;
 let praySource = null;
+let dataReady = false;
+let latestSaveToken = null;
+const pendingSaveKey = 'my-work-a159e:app_analysis:current_data:pending-vai-v1';
+const dataButtons = document.querySelectorAll('.btn-paste, .button-group .btn-clear');
+function setDataReady(ready) {
+    dataReady = ready;
+    inputArea.disabled = !ready;
+    dataButtons.forEach(button => button.disabled = !ready);
+    renderPray();
+}
 
 function getUniqueNumbers(text) { return [...new Set(text.match(/\d{2}/g) || [])]; }
 function paintAutoCover() {
@@ -386,8 +397,8 @@ function paintAutoCover() {
 }
 function renderPray() {
     document.getElementById('prayCount').textContent = `${prayedNumbers.length} / ${prayPool.length} số`;
-    prayButton.disabled = prayBusy || prayedNumbers.length >= prayPool.length;
-    undoPrayButton.disabled = prayBusy || !prayedNumbers.length;
+    prayButton.disabled = !dataReady || prayBusy || prayedNumbers.length >= prayPool.length;
+    undoPrayButton.disabled = !dataReady || prayBusy || !prayedNumbers.length;
     copyPrayButton.disabled = prayBusy || !prayedNumbers.length;
     prayHistory.replaceChildren();
     if (!prayedNumbers.length) {
@@ -407,6 +418,24 @@ function refreshPraySource() {
     prayPool = pool; prayedNumbers = [];
     prayNumber.textContent = '--'; paintAutoCover();
     prayStatus.textContent = pool.length ? `Sẵn sàng. Còn ${pool.length} số chưa cào.` : 'Dán dàn số để bắt đầu.';
+    renderPray();
+}
+// Khôi phục đúng thứ tự vái; bỏ qua dữ liệu cũ nếu không cùng dàn số.
+function restorePrayedNumbers(data) {
+    refreshPraySource();
+    prayedNumbers = data.praySource === praySource && Array.isArray(data.prayedNumbers)
+        ? [...new Set(data.prayedNumbers.filter(n => typeof n === 'string' && prayPool.includes(n)))]
+        : [];
+    prayNumber.textContent = prayedNumbers.at(-1) || '--';
+    if (prayedNumbers.length) {
+        autoCtx.globalCompositeOperation = 'source-over';
+        autoCtx.clearRect(0, 0, autoScratch.width, autoScratch.height);
+        const left = prayPool.length - prayedNumbers.length;
+        prayStatus.textContent = `Đã khôi phục ${prayedNumbers.length} số. ` + (left ? `Còn ${left} số chưa cào.` : 'Đã cào hết dàn số!');
+    } else {
+        paintAutoCover();
+        prayStatus.textContent = prayPool.length ? `Sẵn sàng. Còn ${prayPool.length} số chưa cào.` : 'Dán dàn số để bắt đầu.';
+    }
     renderPray();
 }
 function randomIndex(length) {
@@ -445,7 +474,7 @@ function animateAutoScratch(run) {
 }
 async function prayOnce() {
     refreshPraySource();
-    if (prayBusy) return;
+    if (!dataReady || prayBusy) return;
     const remaining = prayPool.filter(n => !prayedNumbers.includes(n));
     if (!remaining.length) return;
     const run = ++prayRun;
@@ -464,14 +493,16 @@ async function prayOnce() {
     prayedNumbers.push(chosen); prayBusy = false; renderPray();
     const left = prayPool.length-prayedNumbers.length;
     prayStatus.textContent = `Đã cào: ${chosen}. ` + (left ? `Còn ${left} số.` : 'Đã cào hết dàn số!');
+    saveToFirebase(inputArea.value);
 }
 function undoLastPray() {
-    if (prayBusy || !prayedNumbers.length) return;
+    if (!dataReady || prayBusy || !prayedNumbers.length) return;
     const removed = prayedNumbers.pop();
     prayNumber.textContent = prayedNumbers.at(-1) || '--';
     if (!prayedNumbers.length) paintAutoCover();
     prayStatus.textContent = `Đã hoàn tác số ${removed}. Số này có thể được cào lại.`;
     renderPray();
+    saveToFirebase(inputArea.value);
 }
 async function copyPrayedNumbers() {
     if (prayBusy || !prayedNumbers.length) return;
@@ -495,53 +526,109 @@ undoPrayButton.addEventListener('click', undoLastPray);
 copyPrayButton.addEventListener('click', copyPrayedNumbers);
 refreshPraySource();
 
-// Lưu Firebase
-async function saveToFirebase(content) {
-    syncStatus.innerText = "☁️ Đang lưu...";
+// Lưu dàn số và kết quả vái trong cùng một lần ghi, không ảnh hưởng bảng số lượng.
+// Bản chờ trong localStorage giúp khôi phục nếu đóng trang trước khi Firebase xác nhận.
+function readPendingSave() {
     try {
-        await docRef.set({ text: content, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
-        syncStatus.innerText = "✅ Đã đồng bộ";
-    } catch (e) { syncStatus.innerText = "❌ Lỗi lưu"; }
+        const data = JSON.parse(localStorage.getItem(pendingSaveKey) || 'null');
+        return data && typeof data.text === 'string' && typeof data.saveToken === 'string'
+            && Array.isArray(data.prayedNumbers) ? data : null;
+    } catch (_) { return null; }
+}
+function createSaveSnapshot(content) {
+    refreshPraySource();
+    const snapshot = {
+        text: content,
+        praySource: praySource,
+        prayedNumbers: [...prayedNumbers],
+        saveToken: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
+    };
+    latestSaveToken = snapshot.saveToken;
+    try { localStorage.setItem(pendingSaveKey, JSON.stringify(snapshot)); }
+    catch (e) { console.warn('Không lưu được bản chờ trên trình duyệt:', e); }
+    return snapshot;
+}
+function clearPendingSave(token) {
+    try {
+        if (readPendingSave()?.saveToken === token) localStorage.removeItem(pendingSaveKey);
+    } catch (_) {}
+}
+async function writeSnapshot(snapshot) {
+    if (snapshot.saveToken !== latestSaveToken) return;
+    syncStatus.innerText = '☁️ Đang lưu dàn số và kết quả vái...';
+    try {
+        await docRef.set({ ...snapshot, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        clearPendingSave(snapshot.saveToken);
+        if (snapshot.saveToken === latestSaveToken) syncStatus.innerText = '✅ Đã lưu dàn số và kết quả vái';
+    } catch (e) {
+        console.error('Lỗi lưu kết quả vái:', e);
+        if (snapshot.saveToken === latestSaveToken) {
+            syncStatus.innerText = readPendingSave()?.saveToken === snapshot.saveToken
+                ? '⚠️ Chưa đồng bộ Firebase. Đã giữ bản chờ trên trình duyệt; tải lại để thử lưu.'
+                : '❌ Lỗi lưu. Hãy kiểm tra kết nối trước khi thoát.';
+        }
+    }
+}
+function saveToFirebase(content) {
+    clearTimeout(typingTimer);
+    return writeSnapshot(createSaveSnapshot(content));
 }
 
-// Tự động phân tích khi gõ tay
+// Tự động phân tích khi gõ tay; lưu bản chờ ngay, ghi Firebase sau 500ms.
 let typingTimer;
 inputArea.oninput = () => {
+    if (!dataReady) return;
     refreshPraySource();
     clearTimeout(typingTimer);
+    const snapshot = createSaveSnapshot(inputArea.value);
+    syncStatus.innerText = '☁️ Đang chờ lưu...';
     typingTimer = setTimeout(() => {
-        saveToFirebase(inputArea.value);
+        writeSnapshot(snapshot);
         analyzeNumbers();
         if (scratchMode === 'close') updateScratchOverlay();
     }, 500);
 };
 
-// Tải dữ liệu ban đầu
+// Tải dữ liệu ban đầu và khôi phục lịch sử vái trước khi cho thao tác.
 async function loadData() {
+    setDataReady(false);
     try {
         const doc = await docRef.get();
-        if (doc.exists) {
-            inputArea.value = doc.data().text || "";
-            syncStatus.innerText = "✅ Đã tải dữ liệu";
-            analyzeNumbers();
-        } else {
-            syncStatus.innerText = "✅ Sẵn sàng";
-        }
-        loadQuantities(doc.exists ? doc.data() : {});
-        // Áp dụng lớp cào nếu đang ở chế độ đóng
-        if (scratchMode === 'close') {
-            setTimeout(updateScratchOverlay, 100);
-        }
+        const data = doc.exists ? doc.data() : {};
+        const pending = readPendingSave();
+        const needsRetry = pending && pending.saveToken !== data.saveToken;
+        const restored = needsRetry ? pending : data;
+        inputArea.value = restored.text || '';
+        analyzeNumbers();
+        restorePrayedNumbers(restored);
+        loadQuantities(data);
+        setDataReady(true);
+        syncStatus.innerText = '✅ Đã tải dàn số và kết quả vái';
+        if (needsRetry) {
+            latestSaveToken = pending.saveToken;
+            writeSnapshot(pending);
+        } else if (pending) clearPendingSave(pending.saveToken);
+        if (scratchMode === 'close') setTimeout(updateScratchOverlay, 100);
     } catch (e) {
-        syncStatus.innerText = "❌ Lỗi kết nối";
-        quantityStatus.textContent = "❌ Không tải được số lượng. Hãy tải lại trang để tránh ghi đè dữ liệu cũ.";
+        console.error('Lỗi tải dữ liệu:', e);
+        const pending = readPendingSave();
+        if (pending) {
+            inputArea.value = pending.text;
+            analyzeNumbers();
+            restorePrayedNumbers(pending);
+            syncStatus.innerText = '⚠️ Đã khôi phục bản chờ. Tải lại khi có mạng để tiếp tục và đồng bộ.';
+            if (scratchMode === 'close') setTimeout(updateScratchOverlay, 100);
+        } else syncStatus.innerText = '❌ Lỗi kết nối. Tải lại để tránh ghi đè dữ liệu cũ.';
+        quantityStatus.textContent = '❌ Không tải được số lượng. Hãy tải lại trang để tránh ghi đè dữ liệu cũ.';
     }
 }
 
 // Dán và phân tích
 async function pasteAndAnalyze() {
+    if (!dataReady) return;
     try {
         const text = await navigator.clipboard.readText();
+        if (!dataReady) return;
         clearTimeout(typingTimer);
         inputArea.value = text;
         saveToFirebase(text);
@@ -553,6 +640,7 @@ async function pasteAndAnalyze() {
 }
 
 function clearAll() {
+    if (!dataReady) return;
     clearTimeout(typingTimer);
     inputArea.value = '';
     refreshPraySource();
@@ -560,7 +648,6 @@ function clearAll() {
     outputDiv.style.display = 'none';
     removeScratchCanvas();
     if (scratchMode === 'close') updateScratchOverlay();
-    syncStatus.innerText = "🗑️ Đã xóa sạch";
 }
 
 function analyzeNumbers() {
