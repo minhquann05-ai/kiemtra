@@ -3,40 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phân Tích Số - One Click</title>
-    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
-    <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background-color: #f0f2f5; color: #333; }
-        .container { max-width: 1400px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        h2 { color: #1a73e8; text-align: center; margin-top: 0; text-transform: uppercase; font-size: 20px; letter-spacing: 1px; }
-        
-        .input-wrapper { position: relative; margin-bottom: 15px; }
-        textarea { width: 100%; height: 180px; border: 2px solid #ddd; border-radius: 8px; padding: 12px; box-sizing: border-box; font-size: 15px; transition: border-color 0.3s; resize: vertical; }
-        textarea:focus { border-color: #1a73e8; outline: none; }
-        
-        .status-sync { text-align: center; font-size: 12px; color: #666; margin-bottom: 10px; font-style: italic; min-height: 18px; }
-        .button-group { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; align-items: center; }
-        button { flex: 1; min-width: 120px; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.2s; font-size: 14px; }
-        button:active { transform: scale(0.95); }
-        .button-group button:disabled { opacity: .5; cursor: not-allowed; }
-        
-        .btn-paste { background-color: #34a853; color: white; flex: 2; font-size: 16px; }
-        .btn-clear { background-color: #ea4335; color: white; }
-        .btn-ghost { background-color: #6c757d; color: white; }
-
-        .mode-select {
-            display: flex; align-items: center; gap: 8px;
-            font-weight: bold; font-size: 14px;
-            background: #f8f9fa; padding: 8px 12px;
-            border-radius: 8px; border: 1px solid #ddd;
-        }
-        .mode-select select {
-            padding: 8px 12px; border-radius: 6px;
-            border: 1px solid #ccc; font-weight: bold; cursor: pointer;
-        }
-
-        .result { display: none; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-top: 20px; }
+    <title>Tịnh Tâm • 69</title>
+<style>.result { display: none; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-top: 20px; }
         .card { background: #fff; border: 1px solid #eee; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-top: 4px solid #1a73e8; }
         .card h3 { margin: 0 0 10px 0; font-size: 0.9rem; color: #5f6368; text-transform: uppercase; }
         .highlight { font-size: 1.4rem; font-weight: 800; color: #1a73e8; font-family: 'Courier New', Courier, monospace; }
@@ -63,73 +31,23 @@
         .quantity-controls input { width: 36px; min-width: 0; height: 30px; padding: 0 2px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; text-align: center; font-size: 14px; font-weight: bold; font-family: monospace; appearance: textfield; }
         .quantity-controls input::-webkit-inner-spin-button, .quantity-controls input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         .quantity-card button:disabled, .quantity-card input:disabled { opacity: .5; cursor: not-allowed; }
-        #quantityStatus { margin: 12px 0 0; text-align: left; }
-        @media (max-width: 480px) { body { padding: 10px; } .container { padding: 12px; } .quantity-card { padding: 10px; } }
-
-        /* Vái và cào tự động */
-        .pray-card { max-width: 770px; margin: 18px auto 0; border-top-color: #b7791f; }
-        .pray-header { display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap; }
-        .pray-header h3 { margin:0; }
-        #prayCount { font-size:13px; color:#666; font-weight:600; }
-        .pray-actions { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
-        .btn-pray { background:#a83d26; color:white; flex:2; }
-        .btn-undo { background:#6c757d; color:white; }
-        .btn-copy { background:#1a73e8; color:white; }
-        .pray-actions button:disabled { opacity:.45; cursor:not-allowed; transform:none; }
-        .pray-stage { position:relative; display:flex; align-items:center; justify-content:center; gap:18px; min-height:150px; border:1px solid #ecdcca; border-radius:10px; background:linear-gradient(120deg,#fff8ed,#fff); overflow:hidden; }
-        .pray-art { width:130px; height:145px; flex:none; }
-        #prayHands { transform-origin: 90px 128px; transform-box:view-box; }
-        .pray-stage.bowing #prayHands { animation: bowOnce 1.15s ease-in-out both; }
-        @keyframes bowOnce { 0%,100% { transform:translateY(0) rotate(0deg); } 40%,60% { transform:translateY(17px) rotate(25deg); } }
-        .pray-smoke { opacity:.55; transform-origin:center; animation: smokeDrift 2s ease-in-out infinite; }
-        @keyframes smokeDrift { 0%,100% { opacity:.25; } 50% { opacity:.8; } }
-        .auto-ticket { width:134px; height:88px; position:relative; border:2px solid #d8c5a5; border-radius:10px; background:#fff; display:grid; place-items:center; overflow:hidden; }
-        #prayNumber { font:bold 44px 'Courier New',monospace; color:#a83d26; }
-        #autoScratch { position:absolute; inset:0; width:100%; height:100%; }
-        #prayStatus { min-height:20px; margin:10px 0; font-size:13px; color:#555; }
-        .pray-history { display:flex; flex-wrap:wrap; gap:6px; min-height:30px; align-items:center; }
-        .pray-chip { border:1px solid #d9e5f9; border-radius:6px; padding:7px 10px; background:#edf4ff; color:#185abc; font:bold 17px monospace; }
-        .pray-chip:last-child { border-color:#a83d26; background:#fff0e7; color:#a83d26; }
-        .pray-empty { font-size:13px; color:#777; }
-        @media (prefers-reduced-motion:reduce) { .pray-smoke { animation:none; } .pray-stage.bowing #prayHands { animation:none; } }
-        @media (max-width:480px) { .pray-actions button { min-width:85px; padding:12px 6px; } .pray-stage { gap:8px; } .pray-art { width:110px; } }
-    </style>
-</head>
-<body>
-<div class="container">
-    <h2>Phân Tích & Đồng Bộ</h2>
-    <div id="syncStatus" class="status-sync">Đang kết nối Firebase...</div>
-    
-    <div class="input-wrapper" id="inputWrapper">
-        <textarea id="inputData" placeholder="Dữ liệu sẽ tự động phân tích khi bạn dán hoặc nhập..."></textarea>
-    </div>
-    
-    <div class="button-group">
-        <button class="btn-paste" onclick="pasteAndAnalyze()">📋 DÁN & PHÂN TÍCH LUÔN</button>
-        <button class="btn-clear" onclick="clearAll()">🗑️ XÓA HẾT</button>
-        <button class="btn-ghost" onclick="location.reload()">🔄 TẢI LẠI (F5)</button>
-        <div class="mode-select">
-            <label for="scratchMode">Chế độ:</label>
-            <select id="scratchMode" onchange="onModeChange()">
-                <option value="close" selected>Đóng (Cào số)</option>
-                <option value="open">Mở (Hiện số)</option>
-            </select>
-        </div>
-    </div>
-
-
-    <section class="card pray-card" aria-labelledby="prayTitle">
-        <div class="pray-header">
-            <h3 id="prayTitle">Vái & cào ngẫu nhiên</h3>
-            <span id="prayCount">0 / 0 số</span>
-        </div>
-        <div class="pray-actions">
-            <button type="button" class="btn-pray" id="prayButton" disabled>🙏 VÁI</button>
-            <button type="button" class="btn-undo" id="undoPray" disabled>↶ HOÀN TÁC</button>
-            <button type="button" class="btn-copy" id="copyPray" disabled>📋 SAO CHÉP</button>
-        </div>
-        <div class="pray-stage" id="prayStage">
-            <svg class="pray-art" viewBox="0 0 180 170" role="img" aria-label="Hai bàn tay chắp lại cầm cây nhang">
+*{box-sizing:border-box}body{margin:0;background:#051425;color:#e2eceb;font:15px system-ui,sans-serif}header,.row,nav,.button-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}header{padding:14px 5%;border-bottom:1px solid #e1c48540}header b,small{letter-spacing:3px;color:#f8dc9e;font:normal 14px Georgia,serif;letter-spacing:3px}button,select{font:inherit;color:#eee7d5;background:#0e2639;border:1px solid #b6d7da42;border-radius:30px;padding:9px 17px;cursor:pointer}button:disabled{opacity:.5;cursor:default}button:hover:enabled,summary:hover{color:#ffe09b;border-color:#eccb88}#prayStage{height:510px;position:relative;text-align:center;isolation:isolate;overflow:hidden}.lake{width:100%;height:100%;position:absolute;inset:0;z-index:-1;mask-image:linear-gradient(black 85%,transparent)}.heading{padding-top:26px}small{font-size:12px}h1,h2{font:normal 22px Georgia,'Times New Roman',serif;color:#ffeac1;margin:0}h1{font-size:46px;margin:6px 0;letter-spacing:2px}.shrine{position:absolute;width:360px;top:89px;left:50%;transform:translateX(-50%)}.moon{filter:drop-shadow(0 0 21px #ffe6aa99)}.wheel{animation:turn 130s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}.bowing .shrine{animation:bow 1.15s ease-in-out}@keyframes bow{50%{transform:translate(-50%,16px) scale(.92);filter:brightness(1.35)}}.face{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);width:126px;height:83px;color:#153747;font:70px/83px Georgia,serif}.face canvas{position:absolute;inset:0;width:100%;height:100%}#prayButton{position:absolute;bottom:14px;transform:translateX(-50%);left:50%;width:248px;padding:14px;background:linear-gradient(#ffefbf,#deb46c);box-shadow:0 0 0 3px #0a2333,0 0 0 4px #efce87,0 6px 36px #ffdd8c33;color:#182f39;font: bold 20px Georgia,serif;opacity:1}#prayButton:hover:enabled{filter:brightness(1.12)}#prayStatus,footer{text-align:center;color:#b4ccd4;font-size:14px;margin:9px 16px 24px}article,details{max-width:980px;margin:12px auto;padding:20px 24px;background:#0a2032;border:1px solid #b8b68d44;border-radius:14px}#prayCount,#poolCount{font:15px system-ui;color:#9dd8d4}progress{width:100%;height:5px;accent-color:#e9cb90;margin:17px 0;display:block;border:none}progress::-webkit-progress-bar{background:#263e4c}progress::-webkit-progress-value{background:#edcd8d}#prayHistory{display:flex;flex-wrap:wrap;gap:8px;color:#acc5cc}.pray-chip{border:1px solid #407080;padding:7px 10px;border-radius:7px;font:19px Georgia;color:#fff2cc}.pray-chip:last-child{background:#ffe6ad;color:#112a36}summary{cursor:pointer;font:20px Georgia;color:#ffe6b5}details[open] summary{margin-bottom:18px}.status-sync,.quantity-hint,footer{color:#aac4ce;font-size:13px;margin:15px 0}.input-wrapper{position:relative}textarea{display:block;width:100%;background:#041523;color:white;font:16px/1.6 monospace;height:150px;border:1px solid #396272;border-radius:8px;padding:13px}.button-group{margin-top:14px}.card,.quantity-item,.pair-column-title,.quantity-item.active{background:#102c40;border:1px solid #406072;color:#fff}.card h3,.quantity-subtitle,.grid-list,.highlight,.pair-column-title{color:#f8dfab}.quantity-item.active{background:#336060}.quantity-controls button{color:#173f54}.quantity-card{padding:8px}footer{padding:12px}
+@media(max-width:1000px){article,details{margin:12px}}@media(max-width:620px){header{padding:12px}header b{font-size:12px;letter-spacing:1px}button,select{font-size:13px;padding:9px 11px}nav{gap:5px}.lake{width:152%;left:-26%}.shrine{width:322px;top:105px}article,details{padding:16px}h2{font-size:19px}h1{font-size:39px}.face{font-size:60px}.quantity-card{padding:6px}.mode-select{width:100%}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+ .pray-art{display:none;position:absolute;width:104px;left:11px;top:-11px}.bowing .pray-art{display:block}.bowing canvas{visibility:hidden}.lake path[opacity]{animation:glint 5s ease-in-out infinite alternate}.lake path:nth-child(3n){animation-delay:-3s}@keyframes glint{to{transform:translateX(10px)}}#prayNumber{display:block}#prayNumber.wait{visibility:hidden}
+#counts{display:flex;justify-content:space-between;gap:6px;text-align:center;color:#b4ccd4;margin-bottom:20px;border-bottom:1px solid #ffffff20;padding-bottom:16px;font-size:14px}#counts span{flex:1}#counts b{display:block;color:#ffe4ac;font:26px Georgia;margin-top:6px}#counts span+span{border-left:1px solid #ffffff21}#checkPool{color:#a6deda;margin:10px 0;overflow-wrap:anywhere}#excluded{line-height:1.9;letter-spacing:1px;color:#b2cecf}#excluded summary{font-size:16px}#excluded{padding:12px;margin:16px 0 0}
+</style></head><body>
+<header><b>☾　TỊNH TÂM</b><nav><button id="bell">♬　Chuông tắt</button><button onclick="showData()">Dàn số</button></nav></header>
+<main><section id="prayStage">
+<svg class="lake" viewBox="0 0 1400 530" preserveAspectRatio="none" aria-hidden="true"><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#051425"/><stop offset=".53" stop-color="#19516a"/><stop offset=".72" stop-color="#84b9b8"/><stop offset=".725" stop-color="#275c72"/><stop offset="1" stop-color="#051425"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#ffedbb"/><stop offset="1" stop-color="#ffd78a" stop-opacity="0"/></radialGradient>
+<g id="temple" fill="#061b2a"><path d="M-2 0V-136L2 -136V0"/><g transform="translate(0,0) scale(1.0,1)"><rect x="-23" y="-19" width="46" height="26"/><path d="M-48 -26Q-35 -17 0 -39Q35 -17 48 -26Q40 -13 0 -15Q-40 -13 -48 -26"/><rect x="-18" y="-12" width="4" height="8" fill="#ffd991"/><rect x="-10" y="-12" width="4" height="8" fill="#ffd991"/><rect x="-2" y="-12" width="4" height="8" fill="#ffd991"/><rect x="6" y="-12" width="4" height="8" fill="#ffd991"/><rect x="14" y="-12" width="4" height="8" fill="#ffd991"/></g><g transform="translate(0,-25) scale(0.875,1)"><rect x="-23" y="-19" width="46" height="26"/><path d="M-48 -26Q-35 -17 0 -39Q35 -17 48 -26Q40 -13 0 -15Q-40 -13 -48 -26"/><rect x="-18" y="-12" width="4" height="8" fill="#ffd991"/><rect x="-10" y="-12" width="4" height="8" fill="#ffd991"/><rect x="-2" y="-12" width="4" height="8" fill="#ffd991"/><rect x="6" y="-12" width="4" height="8" fill="#ffd991"/><rect x="14" y="-12" width="4" height="8" fill="#ffd991"/></g><g transform="translate(0,-50) scale(0.75,1)"><rect x="-23" y="-19" width="46" height="26"/><path d="M-48 -26Q-35 -17 0 -39Q35 -17 48 -26Q40 -13 0 -15Q-40 -13 -48 -26"/><rect x="-18" y="-12" width="4" height="8" fill="#ffd991"/><rect x="-10" y="-12" width="4" height="8" fill="#ffd991"/><rect x="-2" y="-12" width="4" height="8" fill="#ffd991"/><rect x="6" y="-12" width="4" height="8" fill="#ffd991"/><rect x="14" y="-12" width="4" height="8" fill="#ffd991"/></g><g transform="translate(0,-75) scale(0.625,1)"><rect x="-23" y="-19" width="46" height="26"/><path d="M-48 -26Q-35 -17 0 -39Q35 -17 48 -26Q40 -13 0 -15Q-40 -13 -48 -26"/><rect x="-18" y="-12" width="4" height="8" fill="#ffd991"/><rect x="-10" y="-12" width="4" height="8" fill="#ffd991"/><rect x="-2" y="-12" width="4" height="8" fill="#ffd991"/><rect x="6" y="-12" width="4" height="8" fill="#ffd991"/><rect x="14" y="-12" width="4" height="8" fill="#ffd991"/></g></g></defs><path fill="url(#sky)" d="M0 0H1400V530H0Z"/><circle cx="530" cy="148" r="1.4" fill="#fff2c3" opacity=".7"/><circle cx="380" cy="118" r="1.4" fill="#fff2c3" opacity=".3"/><circle cx="461" cy="95" r="0.6" fill="#fff2c3" opacity=".2"/><circle cx="1088" cy="109" r="1.4" fill="#fff2c3" opacity=".4"/><circle cx="61" cy="220" r="0.6" fill="#fff2c3" opacity=".8"/><circle cx="1246" cy="7" r="1" fill="#fff2c3" opacity=".8"/><circle cx="300" cy="43" r="1" fill="#fff2c3" opacity=".8"/><circle cx="923" cy="223" r="0.6" fill="#fff2c3" opacity=".8"/><circle cx="525" cy="182" r="0.6" fill="#fff2c3" opacity=".5"/><circle cx="1125" cy="288" r="1" fill="#fff2c3" opacity=".7"/><circle cx="745" cy="220" r="1.4" fill="#fff2c3" opacity=".4"/><circle cx="1341" cy="60" r="1" fill="#fff2c3" opacity=".8"/><circle cx="1217" cy="134" r="1.4" fill="#fff2c3" opacity=".5"/><circle cx="1135" cy="69" r="1" fill="#fff2c3" opacity=".7"/><circle cx="908" cy="274" r="0.6" fill="#fff2c3" opacity=".4"/><circle cx="414" cy="91" r="1.4" fill="#fff2c3" opacity=".4"/><circle cx="518" cy="190" r="1" fill="#fff2c3" opacity=".4"/><circle cx="1240" cy="143" r="1" fill="#fff2c3" opacity=".3"/><circle cx="1182" cy="251" r="1.4" fill="#fff2c3" opacity=".3"/><circle cx="1157" cy="120" r="0.6" fill="#fff2c3" opacity=".7"/><circle cx="750" cy="67" r="0.6" fill="#fff2c3" opacity=".5"/><circle cx="1333" cy="237" r="1" fill="#fff2c3" opacity=".2"/><circle cx="868" cy="22" r="0.6" fill="#fff2c3" opacity=".3"/><circle cx="1019" cy="227" r="1.4" fill="#fff2c3" opacity=".4"/><circle cx="327" cy="211" r="1.4" fill="#fff2c3" opacity=".8"/><circle cx="514" cy="179" r="0.6" fill="#fff2c3" opacity=".7"/><circle cx="1291" cy="191" r="1.4" fill="#fff2c3" opacity=".7"/><circle cx="1345" cy="70" r="1.4" fill="#fff2c3" opacity=".6"/><circle cx="486" cy="254" r="0.6" fill="#fff2c3" opacity=".8"/><circle cx="1264" cy="21" r="1.4" fill="#fff2c3" opacity=".7"/><circle cx="1210" cy="19" r="1" fill="#fff2c3" opacity=".6"/><circle cx="1167" cy="174" r="0.6" fill="#fff2c3" opacity=".4"/><circle cx="395" cy="84" r="1.4" fill="#fff2c3" opacity=".6"/><circle cx="229" cy="115" r="0.6" fill="#fff2c3" opacity=".2"/><circle cx="878" cy="304" r="1.4" fill="#fff2c3" opacity=".8"/><circle cx="1112" cy="19" r="1" fill="#fff2c3" opacity=".8"/><circle cx="702" cy="47" r="1.4" fill="#fff2c3" opacity=".2"/><circle cx="259" cy="159" r="0.6" fill="#fff2c3" opacity=".5"/><circle cx="617" cy="137" r="1.4" fill="#fff2c3" opacity=".6"/><circle cx="158" cy="240" r="1.4" fill="#fff2c3" opacity=".4"/><circle cx="73" cy="2" r="1" fill="#fff2c3" opacity=".4"/><circle cx="317" cy="254" r="1.4" fill="#fff2c3" opacity=".6"/><circle cx="1058" cy="242" r="0.6" fill="#fff2c3" opacity=".7"/><circle cx="424" cy="151" r="0.6" fill="#fff2c3" opacity=".5"/><circle cx="1026" cy="80" r="1.4" fill="#fff2c3" opacity=".3"/><circle cx="529" cy="217" r="1.4" fill="#fff2c3" opacity=".8"/><circle cx="440" cy="132" r="1" fill="#fff2c3" opacity=".6"/><circle cx="482" cy="182" r="0.6" fill="#fff2c3" opacity=".6"/><circle cx="588" cy="219" r="0.6" fill="#fff2c3" opacity=".7"/><circle cx="718" cy="217" r="0.6" fill="#fff2c3" opacity=".4"/><circle cx="814" cy="235" r="0.6" fill="#fff2c3" opacity=".2"/><circle cx="93" cy="307" r="0.6" fill="#fff2c3" opacity=".7"/><circle cx="627" cy="97" r="1" fill="#fff2c3" opacity=".5"/><circle cx="1135" cy="199" r="1" fill="#fff2c3" opacity=".2"/><circle cx="592" cy="270" r="1" fill="#fff2c3" opacity=".3"/><circle cx="303" cy="26" r="0.6" fill="#fff2c3" opacity=".4"/><circle cx="320" cy="111" r="1" fill="#fff2c3" opacity=".4"/><circle cx="1235" cy="198" r="1" fill="#fff2c3" opacity=".2"/><circle cx="711" cy="65" r="0.6" fill="#fff2c3" opacity=".4"/><circle cx="1005" cy="226" r="1.4" fill="#fff2c3" opacity=".6"/><circle cx="889" cy="22" r="1" fill="#fff2c3" opacity=".6"/><circle cx="605" cy="66" r="0.6" fill="#fff2c3" opacity=".4"/><circle cx="341" cy="279" r="1.4" fill="#fff2c3" opacity=".3"/><circle cx="10" cy="127" r="1.4" fill="#fff2c3" opacity=".3"/><circle cx="183" cy="245" r="1" fill="#fff2c3" opacity=".2"/><circle cx="706" cy="135" r="0.6" fill="#fff2c3" opacity=".2"/><circle cx="487" cy="122" r="1.4" fill="#fff2c3" opacity=".8"/><circle cx="902" cy="99" r="1.4" fill="#fff2c3" opacity=".5"/><circle cx="1270" cy="27" r="1.4" fill="#fff2c3" opacity=".2"/><circle cx="236" cy="70" r="1.4" fill="#fff2c3" opacity=".8"/><circle cx="759" cy="273" r="1" fill="#fff2c3" opacity=".4"/><circle cx="305" cy="279" r="1" fill="#fff2c3" opacity=".4"/><circle cx="177" cy="190" r="0.6" fill="#fff2c3" opacity=".2"/><circle cx="342" cy="7" r="0.6" fill="#fff2c3" opacity=".6"/><circle cx="555" cy="46" r="1" fill="#fff2c3" opacity=".8"/><circle cx="1284" cy="217" r="0.6" fill="#fff2c3" opacity=".6"/><circle cx="1380" cy="148" r="0.6" fill="#fff2c3" opacity=".2"/><circle cx="193" cy="157" r="1" fill="#fff2c3" opacity=".5"/><circle cx="965" cy="199" r="1" fill="#fff2c3" opacity=".3"/><circle cx="306" cy="230" r="1" fill="#fff2c3" opacity=".2"/><circle cx="1077" cy="14" r="1.4" fill="#fff2c3" opacity=".4"/><circle cx="565" cy="169" r="0.6" fill="#fff2c3" opacity=".3"/><circle cx="767" cy="213" r="0.6" fill="#fff2c3" opacity=".8"/><circle cx="991" cy="209" r="1" fill="#fff2c3" opacity=".3"/><circle cx="944" cy="296" r="1.4" fill="#fff2c3" opacity=".5"/><circle cx="397" cy="192" r="1.4" fill="#fff2c3" opacity=".5"/><circle cx="390" cy="14" r="1.4" fill="#fff2c3" opacity=".2"/><circle cx="987" cy="256" r="0.6" fill="#fff2c3" opacity=".3"/><circle cx="210" cy="2" r="1.4" fill="#fff2c3" opacity=".3"/><circle cx="629" cy="41" r="1" fill="#fff2c3" opacity=".6"/><circle cx="1067" cy="28" r="0.6" fill="#fff2c3" opacity=".7"/><circle cx="1329" cy="219" r="0.6" fill="#fff2c3" opacity=".6"/><circle cx="45" cy="73" r="1" fill="#fff2c3" opacity=".8"/><circle cx="1268" cy="78" r="1.4" fill="#fff2c3" opacity=".2"/><circle cx="1025" cy="219" r="1" fill="#fff2c3" opacity=".3"/><circle cx="996" cy="11" r="1.4" fill="#fff2c3" opacity=".2"/><circle cx="499" cy="161" r="1.4" fill="#fff2c3" opacity=".6"/><circle cx="19" cy="292" r="1" fill="#fff2c3" opacity=".8"/><circle cx="696" cy="112" r="1.4" fill="#fff2c3" opacity=".2"/><circle cx="1074" cy="218" r="0.6" fill="#fff2c3" opacity=".6"/><circle cx="26" cy="51" r="1" fill="#fff2c3" opacity=".3"/><circle cx="955" cy="180" r="0.6" fill="#fff2c3" opacity=".7"/><circle cx="706" cy="116" r="1.4" fill="#fff2c3" opacity=".4"/><circle cx="1209" cy="47" r="1" fill="#fff2c3" opacity=".7"/><circle cx="273" cy="64" r="1.4" fill="#fff2c3" opacity=".3"/><circle cx="1221" cy="53" r="0.6" fill="#fff2c3" opacity=".6"/><circle cx="1314" cy="72" r="1.4" fill="#fff2c3" opacity=".7"/><circle cx="1047" cy="13" r="1" fill="#fff2c3" opacity=".4"/><circle cx="780" cy="295" r="1.4" fill="#fff2c3" opacity=".5"/><circle cx="1171" cy="262" r="1" fill="#fff2c3" opacity=".2"/><circle cx="910" cy="269" r="1" fill="#fff2c3" opacity=".4"/><circle cx="777" cy="63" r="0.6" fill="#fff2c3" opacity=".7"/><circle cx="670" cy="192" r="1.4" fill="#fff2c3" opacity=".2"/><circle cx="979" cy="212" r="1" fill="#fff2c3" opacity=".8"/><circle cx="53" cy="229" r="1" fill="#fff2c3" opacity=".5"/><circle cx="986" cy="288" r="1.4" fill="#fff2c3" opacity=".2"/><circle cx="163" cy="128" r="0.6" fill="#fff2c3" opacity=".2"/><circle cx="298" cy="272" r="1" fill="#fff2c3" opacity=".4"/><circle cx="1087" cy="106" r="1" fill="#fff2c3" opacity=".6"/><circle cx="603" cy="5" r="0.6" fill="#fff2c3" opacity=".7"/><circle cx="182" cy="57" r="1.4" fill="#fff2c3" opacity=".3"/><circle cx="137" cy="283" r="1" fill="#fff2c3" opacity=".7"/><circle cx="434" cy="160" r="0.6" fill="#fff2c3" opacity=".2"/><circle cx="327" cy="94" r="0.6" fill="#fff2c3" opacity=".2"/><circle cx="473" cy="223" r="1.4" fill="#fff2c3" opacity=".3"/><circle cx="1350" cy="209" r="1.4" fill="#fff2c3" opacity=".2"/><circle cx="997" cy="262" r="0.6" fill="#fff2c3" opacity=".2"/><circle cx="110" cy="178" r="1.4" fill="#fff2c3" opacity=".2"/><circle cx="1062" cy="266" r="1.4" fill="#fff2c3" opacity=".3"/><circle cx="187" cy="218" r="1" fill="#fff2c3" opacity=".5"/><circle cx="609" cy="125" r="1" fill="#fff2c3" opacity=".4"/><circle cx="1185" cy="283" r="1" fill="#fff2c3" opacity=".4"/><circle cx="573" cy="108" r="0.6" fill="#fff2c3" opacity=".8"/><circle cx="1335" cy="43" r="0.6" fill="#fff2c3" opacity=".2"/><circle cx="244" cy="130" r="0.6" fill="#fff2c3" opacity=".8"/><circle cx="449" cy="156" r="0.6" fill="#fff2c3" opacity=".2"/><circle cx="1009" cy="226" r="1.4" fill="#fff2c3" opacity=".2"/><circle cx="94" cy="294" r="1.4" fill="#fff2c3" opacity=".5"/><circle cx="280" cy="244" r="0.6" fill="#fff2c3" opacity=".5"/><circle cx="679" cy="186" r="0.6" fill="#fff2c3" opacity=".2"/><circle cx="1003" cy="45" r="1.4" fill="#fff2c3" opacity=".2"/><circle cx="550" cy="229" r="0.6" fill="#fff2c3" opacity=".5"/><circle cx="285" cy="0" r="1.4" fill="#fff2c3" opacity=".6"/><circle cx="287" cy="124" r="1" fill="#fff2c3" opacity=".3"/><circle cx="877" cy="223" r="0.6" fill="#fff2c3" opacity=".4"/><circle cx="741" cy="168" r="1" fill="#fff2c3" opacity=".7"/><circle cx="395" cy="54" r="0.6" fill="#fff2c3" opacity=".7"/><circle cx="327" cy="288" r="0.6" fill="#fff2c3" opacity=".7"/><circle cx="875" cy="29" r="1.4" fill="#fff2c3" opacity=".5"/><circle cx="252" cy="251" r="1" fill="#fff2c3" opacity=".6"/><circle cx="426" cy="78" r="1.4" fill="#fff2c3" opacity=".5"/><circle cx="41" cy="203" r="1" fill="#fff2c3" opacity=".4"/><circle cx="878" cy="204" r="1" fill="#fff2c3" opacity=".2"/><circle cx="1137" cy="124" r="1" fill="#fff2c3" opacity=".3"/><circle cx="1216" cy="285" r="0.6" fill="#fff2c3" opacity=".8"/><circle cx="944" cy="225" r="0.6" fill="#fff2c3" opacity=".6"/><circle cx="1049" cy="231" r="1.4" fill="#fff2c3" opacity=".3"/><circle cx="1142" cy="22" r="1.4" fill="#fff2c3" opacity=".7"/><circle cx="385" cy="13" r="0.6" fill="#fff2c3" opacity=".5"/><circle cx="91" cy="255" r="1" fill="#fff2c3" opacity=".5"/><circle cx="87" cy="179" r="0.6" fill="#fff2c3" opacity=".7"/><circle cx="939" cy="204" r="1.4" fill="#fff2c3" opacity=".3"/><circle cx="900" cy="105" r="1" fill="#fff2c3" opacity=".8"/><circle cx="1162" cy="201" r="0.6" fill="#fff2c3" opacity=".5"/><circle cx="825" cy="113" r="1.4" fill="#fff2c3" opacity=".7"/><circle cx="391" cy="288" r="1" fill="#fff2c3" opacity=".3"/><circle cx="79" cy="18" r="1.4" fill="#fff2c3" opacity=".2"/><circle cx="914" cy="268" r="1.4" fill="#fff2c3" opacity=".7"/><circle cx="1253" cy="201" r="1" fill="#fff2c3" opacity=".8"/><circle cx="1033" cy="67" r="1" fill="#fff2c3" opacity=".2"/><circle cx="1008" cy="250" r="1.4" fill="#fff2c3" opacity=".7"/><circle cx="916" cy="41" r="1.4" fill="#fff2c3" opacity=".6"/><circle cx="1041" cy="6" r="0.6" fill="#fff2c3" opacity=".7"/><circle cx="1001" cy="90" r="0.6" fill="#fff2c3" opacity=".7"/><circle cx="232" cy="14" r="1" fill="#fff2c3" opacity=".7"/><circle cx="1147" cy="104" r="1" fill="#fff2c3" opacity=".5"/><circle cx="73" cy="212" r="0.6" fill="#fff2c3" opacity=".3"/><circle cx="567" cy="255" r="1.4" fill="#fff2c3" opacity=".3"/><circle cx="302" cy="79" r="1.4" fill="#fff2c3" opacity=".2"/><circle cx="363" cy="289" r="0.6" fill="#fff2c3" opacity=".4"/><circle cx="345" cy="243" r="0.6" fill="#fff2c3" opacity=".7"/><circle cx="1011" cy="0" r="1.4" fill="#fff2c3" opacity=".7"/><circle cx="509" cy="34" r="1" fill="#fff2c3" opacity=".8"/><circle cx="238" cy="33" r="1.4" fill="#fff2c3" opacity=".6"/><circle cx="134" cy="198" r="1.4" fill="#fff2c3" opacity=".7"/><circle cx="367" cy="98" r="1.4" fill="#fff2c3" opacity=".2"/><circle cx="56" cy="195" r="1.4" fill="#fff2c3" opacity=".3"/><circle cx="923" cy="168" r="0.6" fill="#fff2c3" opacity=".5"/><circle cx="1287" cy="307" r="1.4" fill="#fff2c3" opacity=".8"/><circle cx="359" cy="71" r="0.6" fill="#fff2c3" opacity=".6"/><polygon points="0,117 4,119 8,110 12,111 16,110 20,119 24,120 28,125 32,134 36,139 40,143 44,143 48,151 52,150 56,145 60,144 64,147 68,148 72,147 76,153 80,150 84,156 88,156 92,162 96,160 100,167 104,165 108,161 112,160 116,160 120,156 124,162 128,160 132,166 136,173 140,179 144,188 148,191 152,197 156,208 160,212 164,217 168,221 172,222 176,229 180,233 184,235 188,241 192,251 196,254 200,259 204,270 208,271 212,272 216,276 220,279 224,275 228,274 232,276 236,274 240,272 244,275 248,276 252,277 256,280 260,279 264,281 268,281 272,282 276,281 280,282 284,280 288,281 292,283 296,281 300,283 304,287 308,292 312,294 316,296 320,297 324,301 328,300 332,303 336,303 340,300 344,298 348,300 352,298 356,299 360,300 364,301 368,300 372,303 376,302 380,301 384,303 388,302 392,300 396,300 400,301 404,300 408,300 412,303 416,304 420,307 424,309 428,313 432,315 436,319 440,321 444,323 448,324 452,327 456,328 460,329 464,332 468,335 472,338 476,340 480,342 484,345 488,348 492,349 496,351 500,352 504,352 508,353 512,353 516,354 520,356 524,357 528,358 532,359 536,361 540,362 544,364 548,365 552,367 556,367 560,368 564,369 568,370 572,371 576,372 580,373 584,375 588,375 592,377 596,378 600,379 604,380 608,380 612,381 616,382 620,382 624,383 628,383 632,383 636,384 640,384 644,384 648,384 652,384 656,384 660,384 664,384 668,384 672,384 676,384 680,384 684,384 688,384 692,384 696,384 700,384 704,384 708,384 712,384 716,384 720,384 724,384 728,384 732,384 736,384 740,384 744,384 748,384 752,384 756,383 760,383 764,382 768,381 772,380 776,379 780,379 784,377 788,376 792,375 796,374 800,373 804,372 808,370 812,370 816,369 820,368 824,367 828,367 832,366 836,365 840,365 844,363 848,363 852,362 856,361 860,360 864,361 868,360 872,360 876,361 880,360 884,361 888,361 892,360 896,360 900,359 904,358 908,357 912,355 916,353 920,352 924,351 928,350 932,349 936,348 940,346 944,346 948,343 952,342 956,339 960,336 964,333 968,330 972,328 976,326 980,326 984,326 988,324 992,324 996,323 1000,323 1004,323 1008,321 1012,319 1016,315 1020,313 1024,310 1028,307 1032,303 1036,303 1040,300 1044,300 1048,295 1052,294 1056,291 1060,290 1064,286 1068,280 1072,275 1076,272 1080,264 1084,261 1088,258 1092,254 1096,252 1100,251 1104,251 1108,248 1112,250 1116,247 1120,249 1124,246 1128,243 1132,244 1136,241 1140,240 1144,242 1148,242 1152,243 1156,245 1160,249 1164,252 1168,254 1172,255 1176,257 1180,254 1184,250 1188,252 1192,249 1196,242 1200,242 1204,239 1208,237 1212,239 1216,239 1220,239 1224,241 1228,238 1232,241 1236,234 1240,231 1244,227 1248,230 1252,224 1256,224 1260,224 1264,227 1268,226 1272,233 1276,231 1280,240 1284,239 1288,240 1292,239 1296,238 1300,229 1304,225 1308,226 1312,220 1316,212 1320,209 1324,209 1328,209 1332,206 1336,201 1340,195 1344,190 1348,174 1352,170 1356,157 1360,146 1364,139 1368,124 1372,116 1376,116 1380,110 1384,106 1388,108 1392,110 1396,109 1400,100 1400,384 0,384" fill="#427888"/><polygon points="0,230 4,227 8,226 12,234 16,236 20,240 24,246 28,252 32,251 36,252 40,253 44,260 48,257 52,249 56,246 60,238 64,232 68,226 72,223 76,222 80,220 84,218 88,214 92,217 96,214 100,212 104,212 108,205 112,205 116,204 120,200 124,195 128,201 132,201 136,205 140,213 144,222 148,227 152,233 156,237 160,238 164,238 168,244 172,241 176,244 180,246 184,247 188,255 192,257 196,259 200,262 204,268 208,272 212,272 216,272 220,273 224,272 228,271 232,270 236,270 240,273 244,278 248,281 252,286 256,290 260,293 264,299 268,301 272,305 276,309 280,312 284,315 288,314 292,318 296,319 300,324 304,325 308,328 312,332 316,336 320,337 324,340 328,343 332,341 336,341 340,336 344,335 348,333 352,333 356,332 360,333 364,332 368,331 372,334 376,335 380,333 384,333 388,332 392,332 396,331 400,331 404,331 408,329 412,332 416,333 420,334 424,337 428,338 432,340 436,342 440,342 444,343 448,345 452,345 456,344 460,345 464,344 468,346 472,346 476,348 480,348 484,350 488,351 492,351 496,353 500,352 504,353 508,353 512,354 516,354 520,355 524,356 528,357 532,359 536,361 540,363 544,364 548,366 552,368 556,369 560,370 564,371 568,373 572,374 576,374 580,376 584,377 588,379 592,379 596,380 600,381 604,382 608,383 612,383 616,384 620,384 624,384 628,384 632,384 636,384 640,384 644,384 648,384 652,384 656,384 660,384 664,384 668,384 672,384 676,384 680,384 684,384 688,384 692,384 696,384 700,384 704,384 708,384 712,384 716,384 720,384 724,384 728,384 732,384 736,384 740,384 744,384 748,384 752,384 756,384 760,384 764,384 768,384 772,383 776,382 780,381 784,380 788,379 792,378 796,377 800,376 804,374 808,374 812,372 816,372 820,371 824,370 828,370 832,370 836,369 840,368 844,367 848,367 852,365 856,364 860,364 864,363 868,364 872,363 876,363 880,363 884,363 888,361 892,361 896,360 900,359 904,357 908,356 912,354 916,353 920,352 924,351 928,351 932,350 936,351 940,350 944,352 948,351 952,350 956,350 960,348 964,349 968,349 972,348 976,347 980,349 984,350 988,351 992,352 996,353 1000,353 1004,352 1008,352 1012,351 1016,350 1020,347 1024,343 1028,342 1032,339 1036,336 1040,336 1044,333 1048,333 1052,329 1056,329 1060,324 1064,320 1068,319 1072,312 1076,307 1080,304 1084,302 1088,298 1092,295 1096,296 1100,292 1104,292 1108,292 1112,293 1116,293 1120,291 1124,287 1128,288 1132,283 1136,279 1140,279 1144,275 1148,273 1152,273 1156,274 1160,271 1164,269 1168,270 1172,269 1176,265 1180,258 1184,258 1188,252 1192,246 1196,239 1200,238 1204,237 1208,232 1212,233 1216,236 1220,238 1224,241 1228,240 1232,241 1236,241 1240,243 1244,244 1248,245 1252,243 1256,248 1260,249 1264,256 1268,260 1272,261 1276,267 1280,271 1284,280 1288,277 1292,280 1296,275 1300,276 1304,270 1308,270 1312,264 1316,263 1320,263 1324,263 1328,257 1332,263 1336,257 1340,256 1344,251 1348,249 1352,245 1356,235 1360,233 1364,231 1368,224 1372,218 1376,223 1380,226 1384,225 1388,229 1392,227 1396,230 1400,227 1400,384 0,384" fill="#255668"/><polygon points="0,285 4,287 8,290 12,298 16,299 20,307 24,309 28,320 32,324 36,325 40,327 44,322 48,326 52,322 56,316 60,305 64,305 68,299 72,297 76,295 80,295 84,293 88,295 92,295 96,298 100,300 104,301 108,295 112,296 116,289 120,287 124,289 128,289 132,294 136,295 140,297 144,300 148,303 152,302 156,302 160,303 164,303 168,296 172,294 176,289 180,285 184,286 188,286 192,286 196,285 200,286 204,284 208,286 212,285 216,284 220,283 224,282 228,281 232,279 236,282 240,280 244,283 248,288 252,293 256,298 260,306 264,310 268,313 272,316 276,321 280,321 284,323 288,327 292,329 296,331 300,332 304,334 308,338 312,341 316,343 320,348 324,349 328,349 332,348 336,348 340,348 344,348 348,346 352,348 356,347 360,347 364,352 368,353 372,355 376,357 380,360 384,360 388,360 392,360 396,362 400,361 404,362 408,362 412,364 416,365 420,366 424,370 428,369 432,372 436,372 440,372 444,372 448,370 452,368 456,368 460,367 464,365 468,364 472,364 476,365 480,364 484,364 488,364 492,364 496,364 500,364 504,364 508,364 512,363 516,364 520,364 524,365 528,366 532,367 536,368 540,370 544,371 548,372 552,374 556,374 560,375 564,376 568,376 572,376 576,377 580,378 584,378 588,379 592,380 596,381 600,381 604,382 608,383 612,383 616,383 620,384 624,384 628,384 632,384 636,384 640,384 644,384 648,384 652,384 656,384 660,384 664,384 668,384 672,384 676,384 680,384 684,384 688,384 692,384 696,384 700,384 704,384 708,384 712,384 716,384 720,384 724,384 728,384 732,384 736,384 740,384 744,384 748,384 752,384 756,384 760,384 764,384 768,384 772,384 776,384 780,384 784,384 788,384 792,383 796,383 800,382 804,381 808,381 812,381 816,380 820,380 824,380 828,379 832,379 836,378 840,378 844,377 848,376 852,375 856,374 860,372 864,371 868,370 872,370 876,368 880,368 884,367 888,366 892,364 896,363 900,361 904,359 908,357 912,356 916,355 920,353 924,352 928,352 932,352 936,354 940,353 944,353 948,355 952,355 956,354 960,355 964,355 968,355 972,353 976,355 980,355 984,357 988,359 992,360 996,361 1000,361 1004,362 1008,361 1012,360 1016,360 1020,358 1024,354 1028,352 1032,353 1036,351 1040,352 1044,350 1048,352 1052,351 1056,353 1060,354 1064,351 1068,351 1072,350 1076,348 1080,347 1084,347 1088,346 1092,346 1096,345 1100,348 1104,350 1108,350 1112,352 1116,354 1120,349 1124,348 1128,348 1132,341 1136,336 1140,333 1144,330 1148,326 1152,325 1156,323 1160,321 1164,314 1168,313 1172,308 1176,304 1180,299 1184,293 1188,286 1192,283 1196,275 1200,275 1204,273 1208,269 1212,272 1216,269 1220,273 1224,276 1228,274 1232,278 1236,274 1240,274 1244,272 1248,269 1252,268 1256,267 1260,267 1264,272 1268,274 1272,279 1276,281 1280,278 1284,283 1288,283 1292,276 1296,272 1300,267 1304,268 1308,259 1312,260 1316,260 1320,261 1324,262 1328,265 1332,266 1336,272 1340,270 1344,275 1348,277 1352,280 1356,277 1360,278 1364,283 1368,286 1372,284 1376,292 1380,297 1384,307 1388,309 1392,320 1396,318 1400,329 1400,384 0,384" fill="#12394c"/><polygon points="0,317 4,314 8,315 12,315 16,319 20,324 24,323 28,327 32,335 36,335 40,338 44,338 48,338 52,337 56,335 60,336 64,332 68,331 72,337 76,340 80,343 84,347 88,357 92,360 96,362 100,367 104,369 108,374 112,370 116,372 120,371 124,375 128,377 132,377 136,377 140,382 144,384 148,383 152,380 156,382 160,379 164,374 168,368 172,365 176,358 180,354 184,350 188,350 192,350 196,348 200,346 204,347 208,348 212,346 216,347 220,342 224,342 228,340 232,340 236,338 240,341 244,339 248,342 252,343 256,349 260,348 264,350 268,352 272,354 276,352 280,351 284,351 288,347 292,348 296,347 300,348 304,348 308,348 312,350 316,352 320,352 324,352 328,353 332,353 336,352 340,352 344,352 348,351 352,353 356,354 360,357 364,359 368,362 372,366 376,368 380,373 384,375 388,377 392,376 396,378 400,378 404,379 408,380 412,382 416,382 420,383 424,384 428,384 432,384 436,384 440,384 444,384 448,384 452,384 456,383 460,383 464,383 468,382 472,382 476,382 480,382 484,382 488,383 492,384 496,384 500,384 504,384 508,383 512,383 516,383 520,383 524,384 528,384 532,384 536,384 540,384 544,384 548,384 552,384 556,384 560,384 564,384 568,384 572,384 576,384 580,384 584,384 588,384 592,384 596,384 600,384 604,384 608,384 612,384 616,384 620,384 624,384 628,384 632,384 636,384 640,384 644,384 648,384 652,384 656,384 660,384 664,384 668,384 672,384 676,384 680,384 684,384 688,384 692,384 696,384 700,384 704,384 708,384 712,384 716,384 720,384 724,384 728,384 732,384 736,384 740,384 744,384 748,384 752,384 756,384 760,384 764,384 768,384 772,384 776,384 780,384 784,384 788,384 792,384 796,384 800,384 804,384 808,384 812,384 816,384 820,384 824,384 828,384 832,384 836,384 840,384 844,384 848,384 852,384 856,384 860,384 864,384 868,383 872,382 876,382 880,382 884,381 888,380 892,379 896,378 900,377 904,376 908,374 912,373 916,371 920,372 924,371 928,371 932,371 936,372 940,372 944,371 948,372 952,372 956,371 960,370 964,369 968,367 972,366 976,366 980,366 984,367 988,365 992,366 996,366 1000,366 1004,364 1008,364 1012,362 1016,361 1020,358 1024,357 1028,358 1032,357 1036,356 1040,356 1044,360 1048,360 1052,362 1056,364 1060,365 1064,368 1068,367 1072,369 1076,369 1080,370 1084,371 1088,373 1092,373 1096,376 1100,378 1104,384 1108,384 1112,384 1116,384 1120,384 1124,384 1128,382 1132,381 1136,379 1140,375 1144,374 1148,373 1152,369 1156,372 1160,370 1164,371 1168,369 1172,366 1176,365 1180,363 1184,363 1188,360 1192,354 1196,352 1200,354 1204,351 1208,352 1212,353 1216,354 1220,356 1224,357 1228,360 1232,355 1236,356 1240,353 1244,351 1248,342 1252,340 1256,338 1260,331 1264,328 1268,328 1272,329 1276,327 1280,321 1284,319 1288,314 1292,310 1296,307 1300,303 1304,295 1308,290 1312,291 1316,285 1320,290 1324,294 1328,292 1332,298 1336,302 1340,305 1344,310 1348,313 1352,310 1356,317 1360,314 1364,315 1368,316 1372,323 1376,325 1380,329 1384,337 1388,343 1392,346 1396,347 1400,352 1400,384 0,384" fill="#061b2a"/><use href="#temple" transform="translate(215 358) scale(.92)"/><use href="#temple" transform="translate(1240 362) scale(.52)"/><ellipse cx="700" cy="387" rx="260" ry="109" fill="url(#light)" opacity=".48"/><path d="M76 468h19" stroke="#9bdbe2" opacity="0.17"/><path d="M30 472h52" stroke="#9bdbe2" opacity="0.1"/><path d="M465 416h44" stroke="#9bdbe2" opacity="0.26"/><path d="M1150 498h5" stroke="#9bdbe2" opacity="0.22"/><path d="M799 406h56" stroke="#9bdbe2" opacity="0.06"/><path d="M435 514h45" stroke="#9bdbe2" opacity="0.08"/><path d="M1174 506h20" stroke="#9bdbe2" opacity="0.14"/><path d="M1049 485h11" stroke="#9bdbe2" opacity="0.17"/><path d="M672 513h45" stroke="#ffe4a1" opacity="0.09"/><path d="M147 419h14" stroke="#9bdbe2" opacity="0.07"/><path d="M597 470h28" stroke="#9bdbe2" opacity="0.2"/><path d="M262 433h21" stroke="#9bdbe2" opacity="0.18"/><path d="M271 438h42" stroke="#9bdbe2" opacity="0.04"/><path d="M169 451h28" stroke="#9bdbe2" opacity="0.19"/><path d="M1141 439h61" stroke="#9bdbe2" opacity="0.07"/><path d="M968 496h19" stroke="#9bdbe2" opacity="0.07"/><path d="M94 415h48" stroke="#9bdbe2" opacity="0.12"/><path d="M1020 462h18" stroke="#9bdbe2" opacity="0.05"/><path d="M891 457h24" stroke="#9bdbe2" opacity="0.25"/><path d="M1044 505h50" stroke="#9bdbe2" opacity="0.1"/><path d="M752 435h24" stroke="#ffe4a1" opacity="0.04"/><path d="M106 445h50" stroke="#9bdbe2" opacity="0.21"/><path d="M112 484h32" stroke="#9bdbe2" opacity="0.2"/><path d="M1051 420h51" stroke="#9bdbe2" opacity="0.26"/><path d="M1278 388h21" stroke="#9bdbe2" opacity="0.26"/><path d="M1137 401h36" stroke="#9bdbe2" opacity="0.04"/><path d="M1129 405h31" stroke="#9bdbe2" opacity="0.16"/><path d="M500 427h50" stroke="#9bdbe2" opacity="0.1"/><path d="M361 501h24" stroke="#9bdbe2" opacity="0.09"/><path d="M825 472h7" stroke="#9bdbe2" opacity="0.23"/><path d="M199 404h30" stroke="#ffe4a1" opacity="0.04"/><path d="M814 437h37" stroke="#ffe4a1" opacity="0.17"/><path d="M232 462h12" stroke="#ffe4a1" opacity="0.09"/><path d="M67 516h33" stroke="#9bdbe2" opacity="0.14"/><path d="M430 385h38" stroke="#9bdbe2" opacity="0.14"/><path d="M954 470h30" stroke="#9bdbe2" opacity="0.25"/><path d="M922 427h29" stroke="#9bdbe2" opacity="0.1"/><path d="M896 514h61" stroke="#9bdbe2" opacity="0.22"/><path d="M1179 465h63" stroke="#9bdbe2" opacity="0.19"/><path d="M111 419h33" stroke="#9bdbe2" opacity="0.18"/><path d="M1164 409h58" stroke="#9bdbe2" opacity="0.11"/><path d="M659 484h11" stroke="#ffe4a1" opacity="0.04"/><path d="M1311 470h53" stroke="#9bdbe2" opacity="0.24"/><path d="M1387 389h58" stroke="#9bdbe2" opacity="0.09"/><path d="M1166 451h7" stroke="#9bdbe2" opacity="0.27"/><path d="M594 465h48" stroke="#ffe4a1" opacity="0.24"/><path d="M1083 427h11" stroke="#9bdbe2" opacity="0.08"/><path d="M1113 455h63" stroke="#9bdbe2" opacity="0.27"/><path d="M855 483h5" stroke="#ffe4a1" opacity="0.06"/><path d="M454 461h38" stroke="#9bdbe2" opacity="0.19"/><path d="M740 396h6" stroke="#ffe4a1" opacity="0.03"/><path d="M27 390h51" stroke="#9bdbe2" opacity="0.06"/><path d="M771 442h45" stroke="#ffe4a1" opacity="0.08"/><path d="M1171 438h34" stroke="#9bdbe2" opacity="0.15"/><path d="M611 441h41" stroke="#9bdbe2" opacity="0.14"/><path d="M125 481h54" stroke="#9bdbe2" opacity="0.19"/><path d="M1310 480h48" stroke="#9bdbe2" opacity="0.08"/><path d="M911 444h61" stroke="#9bdbe2" opacity="0.2"/><path d="M123 423h8" stroke="#9bdbe2" opacity="0.22"/><path d="M315 424h44" stroke="#9bdbe2" opacity="0.19"/><path d="M473 394h5" stroke="#9bdbe2" opacity="0.1"/><path d="M438 454h41" stroke="#9bdbe2" opacity="0.04"/><path d="M659 510h14" stroke="#9bdbe2" opacity="0.27"/><path d="M28 448h42" stroke="#9bdbe2" opacity="0.13"/><path d="M3 420h22" stroke="#9bdbe2" opacity="0.12"/><path d="M281 466h37" stroke="#9bdbe2" opacity="0.24"/><path d="M343 392h11" stroke="#9bdbe2" opacity="0.08"/><path d="M781 474h57" stroke="#ffe4a1" opacity="0.08"/><path d="M1241 482h30" stroke="#9bdbe2" opacity="0.1"/><path d="M381 415h4" stroke="#9bdbe2" opacity="0.05"/><path d="M347 489h43" stroke="#9bdbe2" opacity="0.23"/><path d="M1200 413h30" stroke="#9bdbe2" opacity="0.03"/><path d="M1269 422h22" stroke="#9bdbe2" opacity="0.11"/><path d="M986 465h22" stroke="#9bdbe2" opacity="0.13"/><path d="M363 416h19" stroke="#9bdbe2" opacity="0.07"/><path d="M388 458h34" stroke="#9bdbe2" opacity="0.24"/><path d="M830 501h8" stroke="#9bdbe2" opacity="0.24"/><path d="M634 403h49" stroke="#9bdbe2" opacity="0.11"/><path d="M1247 412h17" stroke="#9bdbe2" opacity="0.06"/><path d="M287 423h44" stroke="#9bdbe2" opacity="0.22"/><path d="M1217 439h6" stroke="#9bdbe2" opacity="0.12"/><path d="M382 521h58" stroke="#9bdbe2" opacity="0.18"/><path d="M830 504h36" stroke="#9bdbe2" opacity="0.22"/><path d="M217 482h54" stroke="#ffe4a1" opacity="0.1"/><path d="M1167 411h9" stroke="#9bdbe2" opacity="0.07"/><path d="M323 436h35" stroke="#9bdbe2" opacity="0.09"/><path d="M1391 481h62" stroke="#9bdbe2" opacity="0.04"/><path d="M1250 477h31" stroke="#9bdbe2" opacity="0.18"/><path d="M898 511h42" stroke="#ffe4a1" opacity="0.25"/><path d="M109 407h52" stroke="#9bdbe2" opacity="0.26"/><path d="M968 440h20" stroke="#9bdbe2" opacity="0.19"/><path d="M995 503h4" stroke="#9bdbe2" opacity="0.12"/><path d="M1269 442h57" stroke="#9bdbe2" opacity="0.08"/><path d="M47 508h35" stroke="#9bdbe2" opacity="0.06"/><path d="M1294 457h20" stroke="#9bdbe2" opacity="0.2"/><path d="M685 445h38" stroke="#9bdbe2" opacity="0.16"/><path d="M350 474h21" stroke="#9bdbe2" opacity="0.19"/><path d="M173 421h27" stroke="#9bdbe2" opacity="0.24"/><path d="M322 515h50" stroke="#9bdbe2" opacity="0.18"/><path d="M319 434h11" stroke="#9bdbe2" opacity="0.2"/><path d="M1000 477h22" stroke="#9bdbe2" opacity="0.06"/><path d="M1307 499h14" stroke="#9bdbe2" opacity="0.11"/><path d="M61 521h32" stroke="#9bdbe2" opacity="0.04"/><path d="M267 518h16" stroke="#9bdbe2" opacity="0.04"/><path d="M884 426h58" stroke="#9bdbe2" opacity="0.27"/><path d="M1208 518h20" stroke="#9bdbe2" opacity="0.17"/><path d="M173 455h52" stroke="#9bdbe2" opacity="0.1"/><path d="M340 505h22" stroke="#9bdbe2" opacity="0.21"/><path d="M1315 405h21" stroke="#9bdbe2" opacity="0.27"/><path d="M1237 423h27" stroke="#9bdbe2" opacity="0.24"/><path d="M1237 506h56" stroke="#9bdbe2" opacity="0.13"/><path d="M1360 419h17" stroke="#9bdbe2" opacity="0.1"/><path d="M627 452h17" stroke="#9bdbe2" opacity="0.12"/><path d="M521 446h5" stroke="#9bdbe2" opacity="0.17"/><path d="M6 468h29" stroke="#9bdbe2" opacity="0.22"/><path d="M463 472h4" stroke="#9bdbe2" opacity="0.27"/><path d="M737 462h7" stroke="#ffe4a1" opacity="0.17"/><path d="M298 465h11" stroke="#9bdbe2" opacity="0.27"/><path d="M1270 435h38" stroke="#9bdbe2" opacity="0.2"/><path d="M922 464h10" stroke="#9bdbe2" opacity="0.27"/><path d="M846 407h13" stroke="#9bdbe2" opacity="0.22"/><path d="M476 469h20" stroke="#9bdbe2" opacity="0.27"/><path d="M1033 484h63" stroke="#9bdbe2" opacity="0.26"/><path d="M1241 498h57" stroke="#9bdbe2" opacity="0.06"/><path d="M1009 474h37" stroke="#9bdbe2" opacity="0.19"/><path d="M172 473h13" stroke="#9bdbe2" opacity="0.15"/><path d="M620 514h57" stroke="#ffe4a1" opacity="0.04"/><path d="M1161 409h29" stroke="#9bdbe2" opacity="0.04"/><path d="M38 489h37" stroke="#9bdbe2" opacity="0.17"/><path d="M1375 445h16" stroke="#9bdbe2" opacity="0.24"/><path d="M270 406h37" stroke="#9bdbe2" opacity="0.24"/><path d="M1325 457h56" stroke="#9bdbe2" opacity="0.21"/><path d="M754 391h58" stroke="#9bdbe2" opacity="0.22"/><path d="M1331 410h56" stroke="#9bdbe2" opacity="0.09"/><path d="M730 495h60" stroke="#9bdbe2" opacity="0.26"/><path d="M1274 490h22" stroke="#9bdbe2" opacity="0.03"/><path d="M1128 462h51" stroke="#9bdbe2" opacity="0.18"/><path d="M1009 466h54" stroke="#9bdbe2" opacity="0.09"/><path d="M1283 492h9" stroke="#9bdbe2" opacity="0.11"/><path d="M883 435h43" stroke="#9bdbe2" opacity="0.22"/><path d="M791 482h53" stroke="#9bdbe2" opacity="0.15"/><path d="M60 386h32" stroke="#9bdbe2" opacity="0.04"/><path d="M57 493h51" stroke="#9bdbe2" opacity="0.07"/><path d="M544 476h35" stroke="#9bdbe2" opacity="0.07"/><path d="M685 492h18" stroke="#ffe4a1" opacity="0.03"/><path d="M1244 468h31" stroke="#9bdbe2" opacity="0.17"/><path d="M152 447h33" stroke="#9bdbe2" opacity="0.2"/><path d="M269 431h10" stroke="#9bdbe2" opacity="0.14"/><path d="M1042 512h40" stroke="#9bdbe2" opacity="0.03"/><path d="M978 480h20" stroke="#9bdbe2" opacity="0.16"/><path d="M802 397h30" stroke="#9bdbe2" opacity="0.15"/><path d="M260 420h30" stroke="#9bdbe2" opacity="0.14"/><path d="M510 518h36" stroke="#ffe4a1" opacity="0.2"/><path d="M24 425h25" stroke="#9bdbe2" opacity="0.24"/><path d="M260 420h50" stroke="#9bdbe2" opacity="0.17"/><path d="M140 496h53" stroke="#9bdbe2" opacity="0.22"/><path d="M266 411h61" stroke="#9bdbe2" opacity="0.17"/><path d="M950 463h23" stroke="#9bdbe2" opacity="0.14"/><path d="M298 390h28" stroke="#9bdbe2" opacity="0.2"/><path d="M926 387h45" stroke="#9bdbe2" opacity="0.12"/><path d="M245 459h51" stroke="#9bdbe2" opacity="0.04"/><path d="M1268 518h58" stroke="#9bdbe2" opacity="0.13"/><path d="M1315 492h15" stroke="#9bdbe2" opacity="0.14"/><path d="M1142 422h46" stroke="#9bdbe2" opacity="0.08"/><path d="M78 406h55" stroke="#9bdbe2" opacity="0.17"/><path d="M1317 424h42" stroke="#9bdbe2" opacity="0.24"/><path d="M466 392h47" stroke="#9bdbe2" opacity="0.16"/><path d="M746 412h49" stroke="#ffe4a1" opacity="0.03"/><path d="M659 495h51" stroke="#ffe4a1" opacity="0.08"/><path d="M821 426h43" stroke="#9bdbe2" opacity="0.25"/><path d="M59 418h7" stroke="#9bdbe2" opacity="0.06"/><path d="M240 484h38" stroke="#9bdbe2" opacity="0.22"/><path d="M106 395h63" stroke="#9bdbe2" opacity="0.25"/><path d="M281 509h12" stroke="#9bdbe2" opacity="0.15"/><path d="M1113 385h6" stroke="#9bdbe2" opacity="0.09"/><path d="M54 500h36" stroke="#9bdbe2" opacity="0.18"/><path d="M683 469h37" stroke="#ffe4a1" opacity="0.03"/><path d="M970 446h13" stroke="#9bdbe2" opacity="0.18"/><path d="M574 483h30" stroke="#ffe4a1" opacity="0.16"/><path d="M975 405h49" stroke="#9bdbe2" opacity="0.04"/><path d="M148 489h25" stroke="#9bdbe2" opacity="0.11"/><path d="M178 428h62" stroke="#9bdbe2" opacity="0.17"/><path d="M937 439h33" stroke="#9bdbe2" opacity="0.16"/><path d="M645 475h15" stroke="#9bdbe2" opacity="0.09"/><path d="M448 508h22" stroke="#9bdbe2" opacity="0.2"/><path d="M1169 481h30" stroke="#9bdbe2" opacity="0.2"/><path d="M39 485h5" stroke="#9bdbe2" opacity="0.23"/><path d="M736 385h13" stroke="#ffe4a1" opacity="0.14"/><path d="M1152 475h4" stroke="#9bdbe2" opacity="0.16"/><path d="M753 469h20" stroke="#9bdbe2" opacity="0.25"/><path d="M1213 456h36" stroke="#9bdbe2" opacity="0.03"/><path d="M70 485h58" stroke="#9bdbe2" opacity="0.03"/><path d="M918 394h5" stroke="#9bdbe2" opacity="0.18"/><path d="M743 408h16" stroke="#9bdbe2" opacity="0.19"/><path d="M366 401h12" stroke="#9bdbe2" opacity="0.07"/><path d="M1178 439h6" stroke="#9bdbe2" opacity="0.12"/><path d="M820 502h15" stroke="#ffe4a1" opacity="0.15"/><path d="M1253 421h9" stroke="#9bdbe2" opacity="0.22"/><path d="M614 505h13" stroke="#ffe4a1" opacity="0.14"/><path d="M499 478h58" stroke="#9bdbe2" opacity="0.04"/><path d="M374 432h36" stroke="#9bdbe2" opacity="0.12"/><path d="M884 435h34" stroke="#9bdbe2" opacity="0.16"/><path d="M1219 440h16" stroke="#9bdbe2" opacity="0.27"/><path d="M694 517h29" stroke="#9bdbe2" opacity="0.19"/><path d="M1285 498h5" stroke="#9bdbe2" opacity="0.18"/><path d="M409 468h17" stroke="#9bdbe2" opacity="0.06"/><path d="M968 435h35" stroke="#9bdbe2" opacity="0.25"/><path d="M438 470h11" stroke="#9bdbe2" opacity="0.03"/><path d="M300 468h7" stroke="#9bdbe2" opacity="0.27"/><path d="M282 470h28" stroke="#9bdbe2" opacity="0.25"/><path d="M691 435h52" stroke="#ffe4a1" opacity="0.21"/><path d="M959 511h28" stroke="#9bdbe2" opacity="0.13"/><path d="M1368 395h53" stroke="#9bdbe2" opacity="0.17"/><path d="M334 461h6" stroke="#9bdbe2" opacity="0.23"/><path d="M113 485h19" stroke="#9bdbe2" opacity="0.2"/><path d="M1177 397h34" stroke="#9bdbe2" opacity="0.17"/><path d="M798 406h57" stroke="#9bdbe2" opacity="0.21"/><path d="M1363 450h34" stroke="#9bdbe2" opacity="0.09"/><path d="M217 426h19" stroke="#ffe4a1" opacity="0.05"/><path d="M350 464h6" stroke="#9bdbe2" opacity="0.2"/><path d="M1067 404h61" stroke="#9bdbe2" opacity="0.11"/><path d="M1066 504h29" stroke="#9bdbe2" opacity="0.03"/><path d="M674 450h59" stroke="#ffe4a1" opacity="0.27"/><path d="M1386 387h30" stroke="#9bdbe2" opacity="0.19"/><path d="M1261 421h37" stroke="#9bdbe2" opacity="0.11"/><path d="M123 410h52" stroke="#9bdbe2" opacity="0.05"/><path d="M705 470h23" stroke="#ffe4a1" opacity="0.23"/><path d="M263 403h32" stroke="#9bdbe2" opacity="0.09"/><path d="M323 475h4" stroke="#9bdbe2" opacity="0.26"/><path d="M217 473h61" stroke="#ffe4a1" opacity="0.14"/><path d="M401 399h20" stroke="#9bdbe2" opacity="0.2"/><path d="M1317 479h32" stroke="#9bdbe2" opacity="0.25"/><path d="M987 449h16" stroke="#9bdbe2" opacity="0.25"/><path d="M1378 401h13" stroke="#9bdbe2" opacity="0.2"/><path d="M595 413h62" stroke="#9bdbe2" opacity="0.22"/><path d="M1388 505h44" stroke="#9bdbe2" opacity="0.2"/><path d="M1279 426h18" stroke="#9bdbe2" opacity="0.18"/><path d="M244 396h26" stroke="#9bdbe2" opacity="0.17"/><path d="M1018 398h11" stroke="#9bdbe2" opacity="0.22"/><path d="M330 477h29" stroke="#9bdbe2" opacity="0.17"/><path d="M842 442h50" stroke="#9bdbe2" opacity="0.26"/><path d="M581 518h5" stroke="#9bdbe2" opacity="0.08"/><path d="M927 417h53" stroke="#9bdbe2" opacity="0.25"/><path d="M105 496h38" stroke="#9bdbe2" opacity="0.11"/><path d="M937 503h53" stroke="#9bdbe2" opacity="0.19"/><path d="M363 424h8" stroke="#9bdbe2" opacity="0.12"/><path d="M1159 394h54" stroke="#9bdbe2" opacity="0.25"/><path d="M57 395h62" stroke="#9bdbe2" opacity="0.07"/><path d="M743 459h48" stroke="#ffe4a1" opacity="0.11"/><path d="M1268 483h25" stroke="#9bdbe2" opacity="0.06"/><path d="M1057 448h33" stroke="#9bdbe2" opacity="0.11"/><path d="M473 428h60" stroke="#9bdbe2" opacity="0.27"/><path d="M90 391h12" stroke="#9bdbe2" opacity="0.19"/><path d="M788 500h30" stroke="#9bdbe2" opacity="0.23"/><path d="M119 514h6" stroke="#9bdbe2" opacity="0.12"/><path d="M1326 440h37" stroke="#9bdbe2" opacity="0.16"/><path d="M1126 514h27" stroke="#9bdbe2" opacity="0.08"/><path d="M597 501h45" stroke="#9bdbe2" opacity="0.18"/><path d="M1254 441h18" stroke="#9bdbe2" opacity="0.27"/><path d="M419 433h42" stroke="#9bdbe2" opacity="0.04"/><path d="M1022 433h61" stroke="#9bdbe2" opacity="0.09"/><path d="M1372 478h22" stroke="#9bdbe2" opacity="0.27"/><path d="M1029 482h46" stroke="#9bdbe2" opacity="0.24"/><path d="M439 452h43" stroke="#9bdbe2" opacity="0.19"/><path d="M984 470h7" stroke="#9bdbe2" opacity="0.15"/><path d="M85 467h34" stroke="#9bdbe2" opacity="0.05"/><path d="M1065 467h12" stroke="#9bdbe2" opacity="0.07"/><path d="M1157 520h55" stroke="#9bdbe2" opacity="0.2"/><path d="M1319 466h24" stroke="#9bdbe2" opacity="0.21"/><path d="M951 448h37" stroke="#9bdbe2" opacity="0.27"/><path d="M509 407h22" stroke="#9bdbe2" opacity="0.1"/><path d="M115 397h61" stroke="#9bdbe2" opacity="0.04"/><path d="M625 430h12" stroke="#9bdbe2" opacity="0.18"/><path d="M380 443h10" stroke="#9bdbe2" opacity="0.06"/><path d="M160 480h21" stroke="#9bdbe2" opacity="0.13"/><path d="M368 481h44" stroke="#9bdbe2" opacity="0.15"/><path d="M692 456h57" stroke="#ffe4a1" opacity="0.1"/><path d="M47 420h22" stroke="#9bdbe2" opacity="0.06"/><path d="M346 505h12" stroke="#9bdbe2" opacity="0.27"/><path d="M51 449h18" stroke="#9bdbe2" opacity="0.19"/><path d="M61 464h15" stroke="#9bdbe2" opacity="0.21"/><path d="M56 440h38" stroke="#9bdbe2" opacity="0.13"/><path d="M34 477h44" stroke="#9bdbe2" opacity="0.26"/><path d="M1300 401h61" stroke="#9bdbe2" opacity="0.08"/><path d="M72 495h62" stroke="#9bdbe2" opacity="0.09"/><path d="M513 396h25" stroke="#9bdbe2" opacity="0.1"/><path d="M712 496h63" stroke="#ffe4a1" opacity="0.04"/><path d="M420 464h22" stroke="#9bdbe2" opacity="0.07"/><path d="M1393 421h18" stroke="#9bdbe2" opacity="0.09"/><path d="M1077 412h33" stroke="#9bdbe2" opacity="0.27"/><path d="M1369 437h21" stroke="#9bdbe2" opacity="0.14"/><path d="M1202 433h13" stroke="#9bdbe2" opacity="0.17"/><path d="M1207 466h19" stroke="#9bdbe2" opacity="0.08"/><path d="M846 500h61" stroke="#9bdbe2" opacity="0.14"/><path d="M1096 480h11" stroke="#9bdbe2" opacity="0.04"/><path d="M1087 392h12" stroke="#9bdbe2" opacity="0.26"/><path d="M358 469h42" stroke="#9bdbe2" opacity="0.15"/><path d="M1180 506h9" stroke="#9bdbe2" opacity="0.19"/><path d="M1075 386h58" stroke="#9bdbe2" opacity="0.06"/><path d="M523 399h46" stroke="#9bdbe2" opacity="0.1"/><path d="M1160 520h21" stroke="#9bdbe2" opacity="0.07"/><path d="M387 491h47" stroke="#9bdbe2" opacity="0.25"/><path d="M1380 418h35" stroke="#9bdbe2" opacity="0.25"/><path d="M172 484h12" stroke="#9bdbe2" opacity="0.08"/><path d="M1243 398h29" stroke="#9bdbe2" opacity="0.03"/><path d="M1204 461h13" stroke="#9bdbe2" opacity="0.24"/><path d="M681 433h32" stroke="#ffe4a1" opacity="0.26"/><path d="M1092 467h19" stroke="#9bdbe2" opacity="0.15"/><path d="M601 501h16" stroke="#ffe4a1" opacity="0.2"/><path d="M1396 473h16" stroke="#9bdbe2" opacity="0.08"/><path d="M228 448h62" stroke="#ffe4a1" opacity="0.23"/><path d="M783 424h29" stroke="#ffe4a1" opacity="0.2"/><path d="M566 396h16" stroke="#9bdbe2" opacity="0.24"/><path d="M1357 399h60" stroke="#9bdbe2" opacity="0.07"/><path d="M873 430h43" stroke="#9bdbe2" opacity="0.13"/><path d="M857 517h39" stroke="#ffe4a1" opacity="0.26"/><path d="M1295 436h40" stroke="#9bdbe2" opacity="0.18"/><path d="M772 446h27" stroke="#ffe4a1" opacity="0.2"/><path d="M1218 496h40" stroke="#9bdbe2" opacity="0.05"/><path d="M423 403h62" stroke="#9bdbe2" opacity="0.19"/><path d="M440 402h58" stroke="#9bdbe2" opacity="0.06"/><path d="M116 521h18" stroke="#9bdbe2" opacity="0.26"/><path d="M626 424h4" stroke="#ffe4a1" opacity="0.17"/><path d="M124 491h40" stroke="#9bdbe2" opacity="0.16"/><path d="M449 411h59" stroke="#9bdbe2" opacity="0.12"/><path d="M793 492h63" stroke="#9bdbe2" opacity="0.18"/><path d="M862 489h20" stroke="#ffe4a1" opacity="0.09"/><path d="M337 444h39" stroke="#9bdbe2" opacity="0.07"/><path d="M678 448h12" stroke="#9bdbe2" opacity="0.22"/><path d="M744 450h39" stroke="#ffe4a1" opacity="0.22"/><path d="M1168 435h20" stroke="#9bdbe2" opacity="0.23"/><path d="M266 409h27" stroke="#9bdbe2" opacity="0.16"/><path d="M397 478h42" stroke="#9bdbe2" opacity="0.07"/><path d="M624 419h8" stroke="#ffe4a1" opacity="0.09"/><path d="M496 456h54" stroke="#9bdbe2" opacity="0.18"/><path d="M1104 520h19" stroke="#9bdbe2" opacity="0.27"/><path d="M801 427h28" stroke="#9bdbe2" opacity="0.27"/><path d="M277 462h9" stroke="#9bdbe2" opacity="0.21"/><path d="M775 404h18" stroke="#9bdbe2" opacity="0.26"/><path d="M323 385h49" stroke="#9bdbe2" opacity="0.2"/><path d="M1102 462h27" stroke="#9bdbe2" opacity="0.26"/><path d="M673 392h37" stroke="#ffe4a1" opacity="0.04"/><path d="M860 440h48" stroke="#9bdbe2" opacity="0.27"/><path d="M739 422h25" stroke="#ffe4a1" opacity="0.27"/><path d="M224 455h17" stroke="#ffe4a1" opacity="0.04"/><path d="M484 504h31" stroke="#9bdbe2" opacity="0.15"/><path d="M172 468h21" stroke="#9bdbe2" opacity="0.2"/><path d="M1290 512h18" stroke="#9bdbe2" opacity="0.17"/><path d="M891 503h11" stroke="#9bdbe2" opacity="0.04"/><path d="M478 431h28" stroke="#9bdbe2" opacity="0.21"/><path d="M207 385h9" stroke="#ffe4a1" opacity="0.13"/><path d="M670 497h60" stroke="#ffe4a1" opacity="0.2"/><path d="M1357 387h62" stroke="#9bdbe2" opacity="0.13"/><path d="M558 515h5" stroke="#9bdbe2" opacity="0.18"/><path d="M1377 452h63" stroke="#9bdbe2" opacity="0.08"/><path d="M1235 438h61" stroke="#9bdbe2" opacity="0.22"/><path d="M1144 409h22" stroke="#9bdbe2" opacity="0.21"/><path d="M872 398h23" stroke="#9bdbe2" opacity="0.24"/><path d="M501 461h61" stroke="#9bdbe2" opacity="0.16"/><path d="M207 414h13" stroke="#ffe4a1" opacity="0.03"/><path d="M993 487h36" stroke="#9bdbe2" opacity="0.26"/><path d="M494 521h23" stroke="#9bdbe2" opacity="0.17"/><path d="M1331 500h38" stroke="#9bdbe2" opacity="0.26"/><path d="M981 491h23" stroke="#9bdbe2" opacity="0.03"/><path d="M897 386h51" stroke="#9bdbe2" opacity="0.15"/><path d="M410 508h7" stroke="#9bdbe2" opacity="0.19"/><path d="M147 399h52" stroke="#9bdbe2" opacity="0.04"/><path d="M1221 519h18" stroke="#9bdbe2" opacity="0.06"/><path d="M531 388h25" stroke="#9bdbe2" opacity="0.24"/><path d="M423 505h7" stroke="#9bdbe2" opacity="0.18"/><path d="M1309 483h47" stroke="#9bdbe2" opacity="0.11"/><path d="M899 431h24" stroke="#9bdbe2" opacity="0.04"/><path d="M334 499h47" stroke="#9bdbe2" opacity="0.08"/><path d="M1324 464h25" stroke="#9bdbe2" opacity="0.25"/><path d="M867 502h13" stroke="#9bdbe2" opacity="0.07"/><path d="M686 516h33" stroke="#ffe4a1" opacity="0.13"/><path d="M370 430h44" stroke="#9bdbe2" opacity="0.11"/><path d="M959 515h36" stroke="#9bdbe2" opacity="0.14"/><path d="M212 390h9" stroke="#ffe4a1" opacity="0.11"/><path d="M398 433h52" stroke="#9bdbe2" opacity="0.03"/><path d="M190 399h28" stroke="#9bdbe2" opacity="0.04"/><path d="M962 469h58" stroke="#9bdbe2" opacity="0.03"/><path d="M404 477h40" stroke="#9bdbe2" opacity="0.26"/><path d="M268 464h46" stroke="#9bdbe2" opacity="0.2"/><path d="M517 448h45" stroke="#9bdbe2" opacity="0.03"/><path d="M479 439h47" stroke="#9bdbe2" opacity="0.1"/><path d="M192 404h27" stroke="#9bdbe2" opacity="0.26"/><path d="M684 461h8" stroke="#ffe4a1" opacity="0.19"/><path d="M396 507h60" stroke="#9bdbe2" opacity="0.17"/><path d="M757 437h18" stroke="#ffe4a1" opacity="0.06"/><path d="M241 506h31" stroke="#9bdbe2" opacity="0.21"/><path d="M1098 491h8" stroke="#9bdbe2" opacity="0.1"/><path d="M488 491h51" stroke="#9bdbe2" opacity="0.21"/><path d="M306 513h15" stroke="#9bdbe2" opacity="0.06"/><path d="M62 426h49" stroke="#9bdbe2" opacity="0.16"/><path d="M234 441h29" stroke="#ffe4a1" opacity="0.13"/><path d="M1131 485h53" stroke="#9bdbe2" opacity="0.27"/><path d="M180 408h15" stroke="#9bdbe2" opacity="0.05"/><path d="M389 445h63" stroke="#9bdbe2" opacity="0.07"/><path d="M143 449h57" stroke="#9bdbe2" opacity="0.27"/><path d="M56 502h55" stroke="#9bdbe2" opacity="0.1"/><path d="M940 398h45" stroke="#9bdbe2" opacity="0.12"/><path d="M693 502h17" stroke="#ffe4a1" opacity="0.24"/><path d="M1329 480h15" stroke="#9bdbe2" opacity="0.26"/><path d="M925 460h52" stroke="#9bdbe2" opacity="0.14"/><path d="M118 389h34" stroke="#9bdbe2" opacity="0.24"/><path d="M765 412h19" stroke="#9bdbe2" opacity="0.11"/><path d="M42 430h4" stroke="#9bdbe2" opacity="0.09"/><path d="M352 418h4" stroke="#9bdbe2" opacity="0.22"/><path d="M1146 500h43" stroke="#9bdbe2" opacity="0.08"/><path d="M487 404h6" stroke="#9bdbe2" opacity="0.18"/><path d="M570 462h18" stroke="#ffe4a1" opacity="0.26"/><path d="M912 464h21" stroke="#9bdbe2" opacity="0.03"/><path d="M384 471h10" stroke="#9bdbe2" opacity="0.09"/><path d="M899 412h25" stroke="#9bdbe2" opacity="0.21"/><path d="M982 402h5" stroke="#9bdbe2" opacity="0.19"/><path d="M607 388h29" stroke="#9bdbe2" opacity="0.2"/><path d="M870 452h63" stroke="#9bdbe2" opacity="0.2"/><path d="M1075 488h6" stroke="#9bdbe2" opacity="0.19"/><path d="M392 405h39" stroke="#9bdbe2" opacity="0.2"/><path d="M50 449h38" stroke="#9bdbe2" opacity="0.22"/><path d="M159 509h35" stroke="#9bdbe2" opacity="0.11"/><path d="M728 453h40" stroke="#ffe4a1" opacity="0.07"/><path d="M416 454h26" stroke="#9bdbe2" opacity="0.27"/><path d="M823 459h48" stroke="#9bdbe2" opacity="0.26"/><path d="M744 485h32" stroke="#ffe4a1" opacity="0.03"/><path d="M1228 436h57" stroke="#9bdbe2" opacity="0.24"/><path d="M1167 475h42" stroke="#9bdbe2" opacity="0.03"/><path d="M835 490h10" stroke="#ffe4a1" opacity="0.21"/><path d="M526 442h18" stroke="#9bdbe2" opacity="0.16"/><path d="M1054 399h30" stroke="#9bdbe2" opacity="0.21"/><path d="M85 410h49" stroke="#9bdbe2" opacity="0.11"/><path d="M139 443h12" stroke="#9bdbe2" opacity="0.03"/><path d="M132 426h53" stroke="#9bdbe2" opacity="0.22"/><path d="M755 501h32" stroke="#ffe4a1" opacity="0.15"/><path d="M31 430h45" stroke="#9bdbe2" opacity="0.2"/><path d="M1018 458h27" stroke="#9bdbe2" opacity="0.22"/><path d="M928 435h14" stroke="#9bdbe2" opacity="0.24"/><path d="M747 422h40" stroke="#ffe4a1" opacity="0.18"/><path d="M1398 386h62" stroke="#9bdbe2" opacity="0.16"/><path d="M530 492h54" stroke="#9bdbe2" opacity="0.21"/><path d="M335 460h22" stroke="#9bdbe2" opacity="0.23"/><path d="M238 472h29" stroke="#9bdbe2" opacity="0.08"/><path d="M455 514h17" stroke="#9bdbe2" opacity="0.08"/><path d="M1111 398h9" stroke="#9bdbe2" opacity="0.21"/><path d="M1252 408h10" stroke="#9bdbe2" opacity="0.15"/><path d="M666 416h33" stroke="#ffe4a1" opacity="0.17"/><path d="M829 509h4" stroke="#ffe4a1" opacity="0.13"/><path d="M490 454h14" stroke="#9bdbe2" opacity="0.05"/><path d="M207 444h4" stroke="#ffe4a1" opacity="0.05"/><path d="M233 435h5" stroke="#ffe4a1" opacity="0.04"/><path d="M767 485h25" stroke="#ffe4a1" opacity="0.22"/><path d="M1321 453h5" stroke="#9bdbe2" opacity="0.13"/><path d="M947 511h21" stroke="#9bdbe2" opacity="0.24"/><path d="M307 431h52" stroke="#9bdbe2" opacity="0.26"/><path d="M1234 481h34" stroke="#9bdbe2" opacity="0.26"/><path d="M623 510h29" stroke="#ffe4a1" opacity="0.12"/><path d="M418 495h58" stroke="#9bdbe2" opacity="0.03"/><path d="M654 450h30" stroke="#9bdbe2" opacity="0.05"/><path d="M785 400h7" stroke="#9bdbe2" opacity="0.06"/><path d="M517 409h16" stroke="#9bdbe2" opacity="0.04"/><path d="M1159 500h55" stroke="#9bdbe2" opacity="0.23"/><path d="M181 412h34" stroke="#9bdbe2" opacity="0.26"/><path d="M1175 407h25" stroke="#9bdbe2" opacity="0.17"/><path d="M922 389h57" stroke="#9bdbe2" opacity="0.13"/><path d="M323 390h25" stroke="#9bdbe2" opacity="0.1"/><path d="M1110 394h26" stroke="#9bdbe2" opacity="0.09"/><path d="M593 448h32" stroke="#9bdbe2" opacity="0.06"/><path d="M939 472h43" stroke="#9bdbe2" opacity="0.17"/><path d="M2 386h44" stroke="#9bdbe2" opacity="0.21"/></svg><div class="heading"><small>✧　 NAM　·　2005　 ✧</small><h1>Vái nguyện</h1></div>
+<div class="shrine"><svg viewBox="-200 -186 400 360" aria-hidden="true"><defs>
+<radialGradient id="moon" cx=".4" cy=".3" r=".75"><stop stop-color="#fffef1"/><stop offset=".8" stop-color="#fce5ae"/><stop offset="1" stop-color="#dba66c"/></radialGradient>
+<linearGradient id="jade" x2="0" y2="1"><stop stop-color="#ffe8ac"/><stop offset=".35" stop-color="#8acac6"/><stop offset="1" stop-color="#06394e"/></linearGradient>
+<g id="petal" stroke="#ffdf96"><path fill="url(#jade)" d="M0 0Q-51 -27 0 -95Q51 -27 0 0Z"/><path fill="none" opacity=".75" d="M0 0V-95M0 0Q-24 -43 0 -95M0 0Q24 -43 0 -95"/></g></defs>
+<circle r="93" fill="url(#moon)" class="moon"/><g fill="none" stroke="#ffe1a1"><circle r="101"/><circle r="124" stroke-width=".6"/><circle r="130" stroke-dasharray="1 6"/><g class="wheel"><path transform="rotate(0)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(10)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(20)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(30)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(40)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(50)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(60)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(70)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(80)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(90)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(100)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(110)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(120)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(130)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(140)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(150)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(160)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(170)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(180)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(190)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(200)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(210)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(220)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(230)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(240)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(250)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(260)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(270)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(280)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(290)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(300)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(310)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(320)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(330)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(340)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/><path transform="rotate(350)" d="M-9 -102Q-6 -117 0 -121Q6 -117 9 -102M0 -106V-115" stroke-width=".8"/></g></g><use href="#petal" transform="translate(0 133) rotate(78.0) scale(1.35)"/><use href="#petal" transform="translate(0 133) rotate(-78.0) scale(1.35)"/><use href="#petal" transform="translate(0 133) rotate(55.0) scale(1.35)"/><use href="#petal" transform="translate(0 133) rotate(-55.0) scale(1.35)"/><use href="#petal" transform="translate(0 133) rotate(30.0) scale(1.35)"/><use href="#petal" transform="translate(0 133) rotate(-30.0) scale(1.35)"/><use href="#petal" transform="translate(0 133) rotate(0.0) scale(1.35)"/><use href="#petal" transform="translate(0 143) rotate(92.03999999999999) scale(0.9000000000000001)"/><use href="#petal" transform="translate(0 143) rotate(-92.03999999999999) scale(0.9000000000000001)"/><use href="#petal" transform="translate(0 143) rotate(64.89999999999999) scale(0.9000000000000001)"/><use href="#petal" transform="translate(0 143) rotate(-64.89999999999999) scale(0.9000000000000001)"/><use href="#petal" transform="translate(0 143) rotate(35.4) scale(0.9000000000000001)"/><use href="#petal" transform="translate(0 143) rotate(-35.4) scale(0.9000000000000001)"/><use href="#petal" transform="translate(0 143) rotate(0.0) scale(0.9000000000000001)"/><ellipse cy="150" rx="101" ry="6" fill="none" stroke="#f9df9e"/></svg>
+<div class="face"><span id="prayNumber">--</span><canvas id="autoScratch" width="268" height="176"></canvas><svg class="pray-art" viewBox="0 0 180 170" role="img" aria-label="Hai bàn tay chắp lại cầm cây nhang">
                 <defs>
                     <linearGradient id="handSkin" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffe1b5"/><stop offset="1" stop-color="#d48e61"/></linearGradient>
                     <linearGradient id="sleeve" x1="0" x2="1"><stop stop-color="#993b2c"/><stop offset="1" stop-color="#d86c48"/></linearGradient>
@@ -146,15 +64,32 @@
                     <path d="M77 105 Q82 100 86 103 M103 105 Q98 100 94 103" fill="none" stroke="#b97d58" stroke-width="2" stroke-linecap="round"/>
                 </g>
             </svg>
-            <div class="auto-ticket">
-                <span id="prayNumber" aria-hidden="true">--</span>
-                <canvas id="autoScratch" width="268" height="176" aria-hidden="true"></canvas>
-            </div>
+            </div></div>
+<button id="prayButton">Thành tâm vái</button></section>
+<p id="prayStatus" role="status"></p>
+<article><div id="counts"></div><div class="row"><h2>Số đã vái　<span id="prayCount"></span></h2><nav><button id="restart">Vái lại từ đầu</button><button id="undoPray">↶　Hoàn tác</button><button id="copyPray">Sao chép</button></nav></div>
+<progress max="69" value="0"></progress><div id="prayHistory"></div><details id="excluded" hidden><summary>31 số không được chọn</summary><div></div></details></article>
+<details id="dataBox"><summary>Dàn số & phân tích　<span id="poolCount"></span></summary>
+<div class="row"><select id="storage" aria-label="Nơi lưu"><option value="local">Lưu trên máy</option><option value="cloud">Firebase gốc</option></select><button onclick="fillAll()">Điền đủ 100 số (00–99)</button></div>
+<div id="syncStatus" class="status-sync">Đang tải…</div>
+    
+    <div class="input-wrapper" id="inputWrapper">
+        <textarea id="inputData" placeholder="Dán 100 số từ 00 đến 99, cách nhau bằng dấu phẩy, khoảng trắng hoặc xuống dòng…"></textarea>
+    </div>
+    
+    <div id="checkPool" role="status"></div><div class="button-group">
+        <button class="btn-paste" onclick="pasteAndAnalyze()">Dán & phân tích</button>
+        <button class="btn-clear" onclick="if(confirm('Xóa dàn số và lịch sử vái?'))clearAll()">Xóa dàn</button>
+        <button class="btn-ghost" onclick="location.reload()">Tải lại</button>
+        <div class="mode-select">
+            <label for="scratchMode">Chế độ:</label>
+            <select id="scratchMode" onchange="onModeChange()">
+                <option value="close">Đóng (Cào số)</option>
+                <option value="open" selected>Mở (Hiện số)</option>
+            </select>
         </div>
-        <p id="prayStatus" role="status" aria-live="polite">Dán dàn số để bắt đầu.</p>
-        <h4 class="quantity-subtitle">Các số đã cào (theo thứ tự)</h4>
-        <div id="prayHistory" class="pray-history"></div>
-    </section>
+    </div>
+
 
     <div id="output" class="result">
         <div class="card">
@@ -181,22 +116,19 @@
         </div>
     </div>
 
-    <section id="quantityBox" class="card quantity-card" aria-labelledby="quantityTitle">
+    </details><details><summary>Bảng số lượng</summary><section id="quantityBox" class="card quantity-card" aria-labelledby="quantityTitle">
         <div class="quantity-header">
             <h3 id="quantityTitle">Bảng chọn số lượng</h3>
             <button type="button" id="resetQuantities" class="btn-clear" disabled>RESET VỀ 0</button>
         </div>
-        <p class="quantity-hint">Bấm + / − hoặc nhập trực tiếp số lượng rồi nhấn Enter. Dữ liệu tự lưu lên Firebase.</p>
+        <p class="quantity-hint">Bấm + / − hoặc nhập trực tiếp số lượng rồi nhấn Enter. Dữ liệu tự lưu theo chế độ đã chọn.</p>
         <h4 class="quantity-subtitle">Cặp số (45 cặp)</h4>
         <div id="pairGrid" class="pair-grid"></div>
         <h4 class="quantity-subtitle">Số riêng (0–9)</h4>
         <div id="singleGrid" class="single-grid"></div>
         <div id="quantityStatus" class="status-sync" role="status" aria-live="polite">Đang tải số lượng...</div>
     </section>
-</div>
-
-<script>
-const firebaseConfig = {
+</details><footer>Mỗi lượt chọn ngẫu nhiên một số không lặp. Nghi thức mang ý nghĩa tinh thần.</footer></main><script>const firebaseConfig = {
     apiKey: "AIzaSyD-tbxT6acKrTgAqNxHyDZHW2gD06KX1CI",
     authDomain: "my-work-a159e.firebaseapp.com",
     projectId: "my-work-a159e",
@@ -204,9 +136,51 @@ const firebaseConfig = {
     messagingSenderId: "69318636254",
     appId: "1:69318636254:web:35a4a497ee50e6c718484f"
 };
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-const docRef = db.collection("app_analysis").doc('current_data');
+const cloud=location.hash==='#firebase';
+const dataBox=document.querySelector('#dataBox'),storage=document.querySelector('#storage'),poolCount=document.querySelector('#poolCount'),bell=document.querySelector('#bell');
+storage.value=cloud?'cloud':'local';
+storage.onchange=()=>{location.hash=storage.value==='cloud'?'firebase':'local';location.reload()};
+dataBox.ontoggle=()=>updateScratchOverlay();
+function showData(){dataBox.open=true;dataBox.scrollIntoView({block:'center'});if(scratchMode==='open')inputArea.focus({preventScroll:true})}
+function fillAll(){
+ if(!dataReady)return;
+ if(inputArea.value&&!confirm('Thay dàn hiện tại bằng 00–99? Đổi dàn sẽ đặt lại lịch sử vái.'))return;
+ inputArea.value=Array.from({length:100},(_,i)=>String(i).padStart(2,'0')).join(' ');
+ analyzeNumbers();saveToFirebase(inputArea.value);updateScratchOverlay();window.scrollTo(0,0)
+}
+let audio,enabled=false;
+bell.onclick=()=>{enabled=!enabled;bell.textContent=enabled?'♬　Chuông bật':'♬　Chuông tắt';ring()};
+function ring(){
+ if(!enabled)return;
+ try{
+ audio??=new AudioContext();audio.resume();
+ for(const f of [392,784,1184,1668]){
+ const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+ o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06*392/f,t+.03);g.gain.exponentialRampToValueAtTime(.00001,t+3.6);
+ o.connect(g).connect(audio.destination);o.start();o.stop(t+3.7)
+ }
+ }catch{enabled=false;bell.textContent='Không có âm thanh'}
+}
+let docRef;
+async function start(){
+ if(cloud){
+ setDataReady(false);
+ try{
+ for(const name of ['app','firestore'])await new Promise((ok,no)=>{
+ const el=document.createElement('script');el.src='https://www.gstatic.com/firebasejs/9.6.1/firebase-'+name+'-compat.js';el.onload=ok;el.onerror=no;document.head.append(el)});
+ firebase.initializeApp(firebaseConfig);
+ docRef=firebase.firestore().collection("app_analysis").doc('current_data');
+ }catch{dataBox.open=true;syncStatus.textContent='Không kết nối được Firebase. Có thể chuyển sang lưu trên máy.';return}
+ }else{
+ const read=()=>JSON.parse(localStorage.getItem('tinh69-v1')||'{}');
+ docRef={get:async()=>({exists:true,data:read}),set:async patch=>{
+ const data=read();
+ for(const k in patch)data[k]=['pairQuantities','singleQuantities'].includes(k)?{...data[k],...patch[k]}:patch[k];
+ localStorage.setItem('tinh69-v1',JSON.stringify(data))
+ }}
+ }
+ await loadData();if(!dataReady)dataBox.open=true;
+}
 const inputArea = document.getElementById('inputData');
 const inputWrapper = document.getElementById('inputWrapper');
 const syncStatus = document.getElementById('syncStatus');
@@ -314,7 +288,7 @@ async function saveQuantities(patch) {
     quantityStatus.textContent = '☁️ Đang lưu số lượng...';
     try {
         // merge: true chỉ cập nhật các khóa đã chọn, giữ nguyên text và các khóa khác.
-        await docRef.set({ ...patch, quantityUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        await docRef.set({ ...patch, quantityUpdatedAt: cloud ? firebase.firestore.FieldValue.serverTimestamp() : Date.now() }, { merge: true });
     } catch (e) {
         quantityWriteFailed = true;
         console.error('Lỗi lưu số lượng:', e);
@@ -353,7 +327,7 @@ buildQuantityGrid('pairQuantities', 'pairGrid');
 buildQuantityGrid('singleQuantities', 'singleGrid');
 resetQuantityButton.addEventListener('click', resetQuantities);
 
-let scratchMode = 'close';
+let scratchMode = 'open';
 let scratchCanvas = null;
 let scratchResizeHandler = null;
 
@@ -372,7 +346,7 @@ let prayPool = [], prayedNumbers = [], prayBusy = false, prayRun = 0;
 let praySource = null;
 let dataReady = false;
 let latestSaveToken = null;
-const pendingSaveKey = 'my-work-a159e:app_analysis:current_data:pending-vai-v1';
+const pendingSaveKey = cloud ? 'my-work-a159e:app_analysis:current_data:pending-vai-v1' : 'tinh-pending';
 const dataButtons = document.querySelectorAll('.btn-paste, .button-group .btn-clear');
 function setDataReady(ready) {
     dataReady = ready;
@@ -381,23 +355,41 @@ function setDataReady(ready) {
     renderPray();
 }
 
-function getUniqueNumbers(text) { return [...new Set(text.match(/\d{2}/g) || [])]; }
+function getUniqueNumbers(text) {
+ const tokens=(text.match(/\d+/g)||[]).flatMap(x=>x.length===1?[x.padStart(2,'0')]:x.match(/\d{2}|\d$/g));
+ return [...new Set(tokens.filter(x=>x.length===2))];
+}
+function summaryText(){
+ const n=prayedNumbers.length;
+ if(prayPool.length!==100)return 'Nhập đủ 100 số khác nhau từ 00 đến 99 để vái chọn 69 số.';
+ if(n>=69)return 'Đã chọn đủ 69 số từ 100 số. Còn lại 31 số.';
+ return n?'Còn '+(69-n)+' lượt vái trong '+(100-n)+' số chưa chọn.':'Đã đủ 100 số. Mỗi lần vái chọn một số, dừng khi đủ 69.';
+}
+document.querySelector('#restart').onclick=()=>{
+ if(!dataReady||prayBusy||!prayedNumbers.length||!confirm('Xóa kết quả vái và giữ nguyên dàn 100 số?'))return;
+ praySource=null;refreshPraySource();saveToFirebase(inputArea.value)
+};
 function paintAutoCover() {
     const w = autoScratch.width, h = autoScratch.height;
     autoCtx.globalCompositeOperation = 'source-over';
     autoCtx.clearRect(0, 0, w, h);
-    const grad = autoCtx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#e0e0e0'); grad.addColorStop(.5, '#a5a9ae'); grad.addColorStop(1, '#dedede');
-    autoCtx.fillStyle = grad; autoCtx.fillRect(0, 0, w, h);
-    autoCtx.strokeStyle = 'rgba(255,255,255,.28)';
-    for (let y = 0; y < h; y += 8) { autoCtx.beginPath(); autoCtx.moveTo(0,y); autoCtx.lineTo(w,y); autoCtx.stroke(); }
-    autoCtx.font = 'bold 28px Segoe UI, sans-serif'; autoCtx.fillStyle = '#4b4b4b';
-    autoCtx.textAlign = 'center'; autoCtx.textBaseline = 'middle';
-    autoCtx.fillText('CÀO SỐ', w/2, h/2);
+    prayNumber.classList.add('wait');
+    autoCtx.fillStyle='#305560';autoCtx.textAlign='center';autoCtx.font='96px Georgia';autoCtx.fillText('✧',w/2,118);
 }
 function renderPray() {
-    document.getElementById('prayCount').textContent = `${prayedNumbers.length} / ${prayPool.length} số`;
-    prayButton.disabled = !dataReady || prayBusy || prayedNumbers.length >= prayPool.length;
+    document.getElementById('prayCount').textContent = `${prayedNumbers.length} / 69`;
+    const n=prayedNumbers.length,size=prayPool.length;
+    prayButton.disabled=!dataReady||prayBusy||n>=69;
+    document.querySelector('#restart').disabled=!dataReady||prayBusy||!n;
+    document.querySelector('progress').value=n;
+    poolCount.textContent=size+' / 100';
+    const missing=Array.from({length:100},(_,i)=>String(i).padStart(2,'0')).filter(x=>!prayPool.includes(x));
+    document.querySelector('#checkPool').textContent=size===100?'Đã đủ 100 số khác nhau. Số trùng chỉ tính một lần.':size?'Còn thiếu '+missing.length+' số'+(missing.length<=20?' • '+missing.join(', '):'.'):'Dán dàn số hoặc bấm “Điền đủ 100 số (00–99)”.';
+    document.querySelector('#counts').innerHTML='<span>Dàn gốc<b>'+size+'/100</b></span><span>Đã chọn<b>'+n+'/69</b></span><span>Chưa chọn<b>'+(size-n)+'</b></span>';
+    const excluded=document.querySelector('#excluded');
+    excluded.hidden=n!==69||size!==100;
+    excluded.querySelector('div').textContent=excluded.hidden?'':prayPool.filter(x=>!prayedNumbers.includes(x)).sort().join(', ');
+    prayButton.textContent=prayBusy?'Đang vái…':n>=69?'Đã đủ 69 số':size!==100?'Nhập đủ 100 số':'Thành tâm vái';
     undoPrayButton.disabled = !dataReady || prayBusy || !prayedNumbers.length;
     copyPrayButton.disabled = prayBusy || !prayedNumbers.length;
     prayHistory.replaceChildren();
@@ -417,24 +409,23 @@ function refreshPraySource() {
     prayBusy = false; prayStage.classList.remove('bowing');
     prayPool = pool; prayedNumbers = [];
     prayNumber.textContent = '--'; paintAutoCover();
-    prayStatus.textContent = pool.length ? `Sẵn sàng. Còn ${pool.length} số chưa cào.` : 'Dán dàn số để bắt đầu.';
+    prayStatus.textContent = summaryText();
     renderPray();
 }
 // Khôi phục đúng thứ tự vái; bỏ qua dữ liệu cũ nếu không cùng dàn số.
 function restorePrayedNumbers(data) {
     refreshPraySource();
-    prayedNumbers = data.praySource === praySource && Array.isArray(data.prayedNumbers)
-        ? [...new Set(data.prayedNumbers.filter(n => typeof n === 'string' && prayPool.includes(n)))]
+    prayedNumbers = prayPool.length===100 && data.praySource === praySource && Array.isArray(data.prayedNumbers)
+        ? [...new Set(data.prayedNumbers.filter(n => typeof n === 'string' && prayPool.includes(n)))].slice(0,69)
         : [];
     prayNumber.textContent = prayedNumbers.at(-1) || '--';
-    if (prayedNumbers.length) {
+    if (prayedNumbers.length) {prayNumber.classList.remove('wait');
         autoCtx.globalCompositeOperation = 'source-over';
         autoCtx.clearRect(0, 0, autoScratch.width, autoScratch.height);
-        const left = prayPool.length - prayedNumbers.length;
-        prayStatus.textContent = `Đã khôi phục ${prayedNumbers.length} số. ` + (left ? `Còn ${left} số chưa cào.` : 'Đã cào hết dàn số!');
+    prayStatus.textContent = summaryText();
     } else {
         paintAutoCover();
-        prayStatus.textContent = prayPool.length ? `Sẵn sàng. Còn ${prayPool.length} số chưa cào.` : 'Dán dàn số để bắt đầu.';
+    prayStatus.textContent = summaryText();
     }
     renderPray();
 }
@@ -476,23 +467,24 @@ async function prayOnce() {
     refreshPraySource();
     if (!dataReady || prayBusy) return;
     const remaining = prayPool.filter(n => !prayedNumbers.includes(n));
-    if (!remaining.length) return;
+    if (prayPool.length!==100) return showData();
+    if (!remaining.length || prayedNumbers.length>=69) return;
+    ring();
     const run = ++prayRun;
     const chosen = remaining[randomIndex(remaining.length)];
     prayBusy = true; renderPray();
     paintAutoCover(); prayNumber.textContent = '--';
-    prayStatus.textContent = 'Đang vái một vái…';
+    prayStatus.textContent = 'Tĩnh tâm, hít thở nhẹ nhàng…';
     prayStage.classList.add('bowing');
-    await new Promise(resolve => setTimeout(resolve, 1150));
+    await new Promise(resolve => setTimeout(resolve, matchMedia("(prefers-reduced-motion: reduce)").matches?0:1150));
     if (run !== prayRun) return;
     prayStage.classList.remove('bowing');
-    prayStatus.textContent = 'Đang cào số ngẫu nhiên…';
-    prayNumber.textContent = chosen;
+    prayStatus.textContent = 'Đang mở số…';
+    prayNumber.classList.remove('wait');prayNumber.textContent = chosen;
     await animateAutoScratch(run);
     if (run !== prayRun) return;
     prayedNumbers.push(chosen); prayBusy = false; renderPray();
-    const left = prayPool.length-prayedNumbers.length;
-    prayStatus.textContent = `Đã cào: ${chosen}. ` + (left ? `Còn ${left} số.` : 'Đã cào hết dàn số!');
+    prayStatus.textContent = `Đã chọn ${chosen}. `+summaryText();
     saveToFirebase(inputArea.value);
 }
 function undoLastPray() {
@@ -557,7 +549,7 @@ async function writeSnapshot(snapshot) {
     if (snapshot.saveToken !== latestSaveToken) return;
     syncStatus.innerText = '☁️ Đang lưu dàn số và kết quả vái...';
     try {
-        await docRef.set({ ...snapshot, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        await docRef.set({ ...snapshot, updatedAt: cloud ? firebase.firestore.FieldValue.serverTimestamp() : Date.now() }, { merge: true });
         clearPendingSave(snapshot.saveToken);
         if (snapshot.saveToken === latestSaveToken) syncStatus.innerText = '✅ Đã lưu dàn số và kết quả vái';
     } catch (e) {
@@ -602,7 +594,7 @@ async function loadData() {
         analyzeNumbers();
         restorePrayedNumbers(restored);
         loadQuantities(data);
-        setDataReady(true);
+        setDataReady(true); if(prayPool.length!==100)dataBox.open=true;
         syncStatus.innerText = '✅ Đã tải dàn số và kết quả vái';
         if (needsRetry) {
             latestSaveToken = pending.saveToken;
@@ -695,7 +687,7 @@ function onModeChange() {
 }
 
 function updateScratchOverlay() {
-    if (scratchMode === 'close') {
+    if (scratchMode === 'close' && dataBox.open) {
         createScratchCanvas();
     } else {
         removeScratchCanvas();
@@ -726,13 +718,13 @@ function createScratchCanvas() {
         canvas.height = rect.height;
 
         const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-        grad.addColorStop(0, '#d4d4d4');
-        grad.addColorStop(0.5, '#a8a8a8');
-        grad.addColorStop(1, '#c0c0c0');
+        grad.addColorStop(0, '#446679');
+        grad.addColorStop(0.5, '#19394b');
+        grad.addColorStop(1, '#294d62');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
         for (let y = 0; y < canvas.height; y += 5) {
             ctx.beginPath();
             ctx.moveTo(0, y);
@@ -740,7 +732,7 @@ function createScratchCanvas() {
             ctx.stroke();
         }
 
-        ctx.fillStyle = '#444';
+        ctx.fillStyle = '#fff0c7';
         ctx.font = 'bold 20px Segoe UI, Arial';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -796,7 +788,7 @@ function removeScratchCanvas() {
     }
 }
 
-loadData();
+start();
 </script>
 </body>
 </html>
